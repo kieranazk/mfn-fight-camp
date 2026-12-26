@@ -1,0 +1,70 @@
+// The app around the plan: lock, settings, backup, install and offline use.
+{
+const $ = i => document.getElementById(i), LOCK = 'mfn-lock', AWAY = 60000;
+const lockData = () => { try { return JSON.parse(localStorage.getItem(LOCK)); } catch { return null; } };
+const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a))), un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const random = n => crypto.getRandomValues(new Uint8Array(n));
+const hash = async (pin, salt) => b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 200000 }, await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']), 256));
+
+// LOCK. It keeps people who pick up this phone out of the app. It does not encrypt what is saved.
+const open = () => { document.documentElement.classList.remove('locked'); $('lock').hidden = true; $('pin').value = ''; $('lockMsg').textContent = ''; dispatchEvent(new Event('resize')); };
+const shut = () => { if (!lockData()) return; if ($('set').open) $('set').close(); document.documentElement.classList.add('locked'); $('lock').hidden = false; $('unlock').hidden = !lockData().id; };
+let asking = false;
+const scan = async quiet => {
+  const l = lockData(); if (!l?.id || asking) return; asking = true;
+  try {
+    await navigator.credentials.get({ publicKey: { challenge: random(32), allowCredentials: [{ type: 'public-key', id: un64(l.id), transports: ['internal'] }], userVerification: 'required', timeout: 60000 } });
+    open();
+  } catch { if (!quiet) $('lockMsg').textContent = 'No match. Try again or use your PIN.'; }
+  asking = false;
+};
+$('unlock').onclick = () => scan(false);
+let wrong = 0, waitUntil = 0;
+$('pinForm').onsubmit = async e => {
+  e.preventDefault(); const l = lockData();
+  if (Date.now() < waitUntil) return void ($('lockMsg').textContent = 'Too many tries. Wait 30 seconds.');
+  if (await hash($('pin').value, un64(l.salt)) === l.pin) { wrong = 0; open(); }
+  else { $('pin').value = ''; $('lockMsg').textContent = 'Wrong PIN.'; if (++wrong % 5 === 0) waitUntil = Date.now() + 30000; }
+};
+let left = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) left = Date.now(); else if (left && Date.now() - left > AWAY && !asking) { shut(); scan(true); } });
+
+const drawLock = msg => { const l = lockData(); $('lockState').textContent = l ? (l.id ? 'On. MFN asks for your fingerprint when it opens.' : 'On, with your PIN only.') : 'Off.'; $('lockForm').hidden = !!l; $('lockOff').hidden = !l; $('lockSetMsg').textContent = msg || ''; };
+$('lockForm').onsubmit = async e => {
+  e.preventDefault(); const pin = $('newPin').value;
+  if (!/^\d{4,12}$/.test(pin)) return drawLock('Use 4 or more digits.');
+  const salt = random(16); let id = '';
+  try {
+    const c = await navigator.credentials.create({ publicKey: { challenge: random(32), rp: { name: 'MFN Fight Camp' }, user: { id: random(16), name: 'MFN Fight Camp', displayName: 'MFN Fight Camp' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000 } });
+    id = b64(c.rawId);
+  } catch {}
+  localStorage.setItem(LOCK, JSON.stringify({ id, salt: b64(salt), pin: await hash(pin, salt) })); $('newPin').value = '';
+  drawLock(id ? '' : 'Your fingerprint wasn’t set up, so MFN will ask for your PIN. Turn it off and on to try again.');
+};
+$('lockOff').onclick = () => { localStorage.removeItem(LOCK); drawLock(); };
+
+// SETTINGS
+const fill = () => { const s = window.mfn.settings(); for (const k of ['p1', 'p2', 'where']) if (document.activeElement !== $('s-' + k)) $('s-' + k).value = s[k] || ''; };
+$('openSet').onclick = () => { fill(); $('s-url').value = window.mfn.url(); drawLock(); $('backMsg').textContent = ''; $('set').showModal(); };
+$('closeSet').onclick = () => $('set').close();
+for (const k of ['p1', 'p2', 'where']) $('s-' + k).onchange = e => window.mfn.setSettings({ [k]: e.target.value.trim() });
+window.mfn.onStatus(s => { const when = s.at ? ' Last sync: ' + new Date(s.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '.' : ''; $('syncState').textContent = $('syncLine').textContent = s.text + when; });
+$('saveUrl').onclick = () => {
+  const u = $('s-url').value.trim();
+  if (u && !/^https:\/\/script\.google\.com\/(a\/)?macros\/.+\/exec$/.test(u)) return void ($('syncState').textContent = 'That address should start with https://script.google.com and end with /exec.');
+  window.mfn.setUrl(u); window.mfn.sync();
+};
+$('syncNow').onclick = () => window.mfn.sync();
+$('save').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([window.mfn.backup()], { type: 'application/json' })); a.download = 'mfn-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); $('backMsg').textContent = 'Saved to your downloads.'; };
+$('load').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { window.mfn.restore(await f.text()); fill(); $('backMsg').textContent = 'Backup restored. Newer entries on this phone were kept.'; } catch { $('backMsg').textContent = 'That isn’t an MFN backup.'; } e.target.value = ''; };
+
+// INSTALL AND OFFLINE
+let prompt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; $('instBox').hidden = false; });
+$('install').onclick = async () => { if (!prompt) return; prompt.prompt(); await prompt.userChoice; prompt = null; $('instBox').hidden = true; };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+navigator.storage?.persist?.();
+
+if (lockData()) { shut(); scan(true); }
+window.mfn.sync();
+}

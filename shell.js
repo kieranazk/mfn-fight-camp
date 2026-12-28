@@ -58,6 +58,36 @@ $('syncNow').onclick = () => window.mfn.sync();
 $('save').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([window.mfn.backup()], { type: 'application/json' })); a.download = 'mfn-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); $('backMsg').textContent = 'Saved to your downloads.'; };
 $('load').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { window.mfn.restore(await f.text()); fill(); $('backMsg').textContent = 'Backup restored. Newer entries on this phone were kept.'; } catch { $('backMsg').textContent = 'That isn’t an MFN backup.'; } e.target.value = ''; };
 
+// TITLE FONT. The person's own font file, kept in this phone's storage and never uploaded.
+const fonts = (mode, run) => new Promise((ok, no) => { const o = indexedDB.open('mfn-font', 1); o.onupgradeneeded = () => o.result.createObjectStore('f'); o.onerror = () => no(o.error); o.onsuccess = () => { const t = o.result.transaction('f', mode), q = run(t.objectStore('f')); t.oncomplete = () => { ok(q.result); o.result.close(); }; t.onerror = t.onabort = () => no(t.error); }; });
+let face = null;
+const wear = async f => { const n = new FontFace('MyFont', f.data); await n.load(); if (face) document.fonts.delete(face); document.fonts.add(face = n); $('fontState').textContent = 'Using ' + f.name + '. It stays on this phone.'; $('fontOff').hidden = false; };
+// The first font inside a zip
+const unzip = async buf => {
+  const v = new DataView(buf), text = new TextDecoder(); let e = buf.byteLength - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('not a zip');
+  for (let i = 0, p = v.getUint32(e + 16, true), n = v.getUint16(e + 10, true); i < n; i++) {
+    const how = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), len = v.getUint16(p + 28, true), at = v.getUint32(p + 42, true), name = text.decode(new Uint8Array(buf, p + 46, len));
+    if (/\.(otf|ttf)$/i.test(name) && !/__MACOSX/.test(name)) {
+      const from = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), raw = buf.slice(from, from + size);
+      return { name: name.split('/').pop(), data: how ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer() : raw };
+    }
+    p += 46 + len + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  throw new Error('no font');
+};
+$('fontFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    if (f.size > 1e7) throw new Error('too large');
+    const buf = await f.arrayBuffer(), zip = new DataView(buf).getUint16(0) === 0x504b, got = zip ? await unzip(buf) : { name: f.name, data: buf };
+    got.name = got.name.replace(/\.\w+$/, ''); await wear(got); await fonts('readwrite', s => s.put(got, 'title'));
+  } catch { $('fontState').textContent = 'That didn’t work. Choose an .otf or .ttf file, or the zip it came in.'; }
+};
+$('fontOff').onclick = async () => { await fonts('readwrite', s => s.delete('title')); if (face) document.fonts.delete(face); face = null; $('fontOff').hidden = true; $('fontState').textContent = 'Using the original font.'; };
+fonts('readonly', s => s.get('title')).then(f => f && wear(f)).catch(() => {});
+
 // INSTALL AND OFFLINE
 let prompt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; $('instBox').hidden = false; });

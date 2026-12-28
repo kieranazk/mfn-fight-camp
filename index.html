@@ -10,7 +10,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 .band{padding:32px max(5vw,16px)}.in{max-width:1080px;margin:auto}
-h1,h2,.big{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1,h2,.big{font-family:MyFont,Anton,Impact,sans-serif;font-weight:400;line-height:1.1;margin:0}
 h2{font-size:32px;margin-bottom:14px}h3{font-size:18px;margin:0}p{margin:0 0 10px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -307,6 +307,7 @@ const ro=new ResizeObserver(chart);ro.observe($('chart').parentElement);
 <section id="instBox" hidden><h3>Install</h3><p>Put MFN on your home screen as an app.</p><button class="btn" id="install">Install MFN</button></section>
 <section><h3>Your details</h3><p>Saved on this phone and in your Google Sheet, never in the public app.</p>
 <label>First sore spot<input id="s-p1" maxlength="20" placeholder="For example, Ankle"></label><label>Second sore spot<input id="s-p2" maxlength="20" placeholder="For example, Wrist"></label><label>Where and who you train with<input id="s-where" maxlength="60" placeholder="Club, trainer"></label></section>
+<section><h3>Title font</h3><p id="fontState">Choose a font file, or the zip it came in. It stays on this phone.</p><div class="row"><label class="btn" for="fontFile">Choose a font</label><input id="fontFile" type="file" class="vh"><button class="btn" id="fontOff" hidden>Use the original</button></div></section>
 <section><h3>Fingerprint lock</h3><p id="lockState"></p><form id="lockForm"><label for="newPin">Choose a backup PIN (4 or more digits)</label><input id="newPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"><button class="btn">Turn on</button></form><button class="btn" id="lockOff" hidden>Turn off</button><p id="lockSetMsg" role="alert"></p></section>
 <section><h3>Google Sheet sync</h3><p id="syncState"></p><label>Web app address<input id="s-url" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label><div class="row"><button class="btn" id="saveUrl">Save and sync</button><button class="btn" id="syncNow">Sync now</button></div></section>
 <section><h3>Backup</h3><div class="row"><button class="btn" id="save">Save a backup</button><label class="btn" for="load">Restore a backup</label><input id="load" type="file" accept="application/json,.json" class="vh"></div><p id="backMsg" role="status"></p></section>

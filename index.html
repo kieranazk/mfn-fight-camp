@@ -69,7 +69,7 @@ h1{font-size:clamp(32px,7vw,52px)}
 <label><span id="n-p1">Sore spot 1</span><select id="p1"></select></label>
 <label><span id="n-p2">Sore spot 2</span><select id="p2"></select></label>
 <label>Energy <select id="energy"></select></label>
-<label>Sleep a night (hours) <input id="sleep" type="number" inputmode="decimal" min="0" max="14" step="0.5"></label>
+<label>Sleep this week <select id="rest"><option value="">Choose</option><option value="1">Poor most nights</option><option value="2">Mixed</option><option value="3">Good most nights</option></select></label>
 <label id="bikeL">20-minute bike (km)<small>Same steady effort each time</small><input id="bike" type="number" inputmode="decimal" min="0" max="30" step="0.1"></label>
 </div>
 <p id="pain" role="status" style="margin-top:12px;color:var(--alert);font-weight:600"></p>
@@ -246,7 +246,7 @@ function paint(){
   $('cheer').textContent=!live?'':dn==PLANS[wk-1].length?CHEER[6]:CHEER[dn];
   document.querySelectorAll('main input,main select,main textarea').forEach(x=>x.disabled=!live);
   PLANS[wk-1].forEach(x=>{const v=(w.done||{})[x.id];$('s-'+x.id).checked=!!v;$('w-'+x.id).hidden=!v;put($('d-'+x.id),v||'')});
-  for(const k of['p1','p2','energy','sleep','bike','notes'])put($(k),w[k]);
+  for(const k of['p1','p2','energy','rest','bike','notes'])put($(k),w[k]);
   $('dry').checked=!!w.dry;
   const hurt=['p1','p2'].filter(k=>w[k]>3);$('pain').textContent=hurt.length?'Your '+hurt.map(k=>NAME(k).toLowerCase()).join(' and ')+' went above 3/10. Cut back this week, and see a physio if it doesn’t settle.':'';
   CHECKS.forEach(c=>$('c-'+c[0]).checked=!!checks[c[0]]);
@@ -281,7 +281,7 @@ $('strip').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.w)}
 $('sessions').addEventListener('change',e=>{const{s,d}=e.target.dataset,id='w'+wk;
   if(s){const x=PLANS[wk-1].find(p=>p.id==s),n=since()-(wk*7-7),day=x.day!=null?x.day:Math.max(0,Math.min(6,n)),on=e.target.checked;edit(id,o=>{o.done=o.done||{};if(on)o.done[s]=iso(at(wk*7-7+day));else delete o.done[s]})}
   if(d&&e.target.value){const v=e.target.value;edit(id,o=>{o.done=o.done||{};o.done[d]=v})}});
-for(const k of['p1','p2','energy','sleep','bike'])$(k).addEventListener('change',e=>{const t=e.target,v=t.value===''?null:Math.max(+t.min||0,Math.min(+t.max||10,+t.value));edit('w'+wk,o=>{if(v==null||isNaN(v))delete o[k];else o[k]=v})});
+for(const k of['p1','p2','energy','rest','bike'])$(k).addEventListener('change',e=>{const t=e.target,v=t.value===''?null:Math.max(+t.min||0,Math.min(+t.max||10,+t.value));edit('w'+wk,o=>{if(v==null||isNaN(v))delete o[k];else o[k]=v})});
 $('notes').addEventListener('input',e=>{const v=e.target.value;edit('w'+wk,o=>{o.notes=v})});
 $('dry').addEventListener('change',e=>{const v=e.target.checked;edit('w'+wk,o=>{o.dry=v})});
 $('checks').addEventListener('change',e=>{const c=e.target.dataset.c,v=e.target.checked;edit('checks',o=>{o[c]=v})});

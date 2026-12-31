@@ -64,6 +64,8 @@
 
 <dialog id="hub" aria-labelledby="hT"><div class="bar"><button class="btn" id="hX" aria-label="Close">✕</button><h2 id="hT">Fight Night Hub</h2></div><div id="hBody"></div></dialog>
 
+<dialog id="rec" aria-labelledby="rT"><div class="bar"><button class="btn" id="rX" aria-label="Close">✕</button><h2 id="rT">Real coach</h2></div><div id="rBody"></div></dialog>
+
 <div id="lock" hidden><div class="glove" aria-hidden="true">🥊</div><h2>MFN Fight Camp</h2><button class="btn big" id="unlock">Unlock with fingerprint</button><form id="pinForm"><label for="pin">Or use your PIN</label><div class="row"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"><button class="btn">Go</button></div></form><p id="lockMsg" role="alert"></p></div>
 <dialog id="set" aria-labelledby="setT"><div class="row"><h2 id="setT">Settings</h2><button class="btn" id="closeSet">Done</button></div>
 <section id="instBox" hidden><h3>Install</h3><p>Put MFN on your home screen as an app.</p><button class="btn" id="install">Install MFN</button></section>
@@ -74,5 +76,5 @@
 <section><h3>Google Sheet sync</h3><p id="syncState"></p><label>Web app address<input id="s-url" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label><div class="row"><button class="btn" id="saveUrl">Save and sync</button><button class="btn" id="syncNow">Sync now</button></div></section>
 <section><h3>Backup</h3><div class="row"><button class="btn" id="save">Save a backup</button><label class="btn" for="load">Restore a backup</label><input id="load" type="file" accept="application/json,.json" class="vh"></div><p id="backMsg" role="status"></p></section>
 </dialog>
-<script src="plan.js"></script><script src="app.js"></script><script src="timer.js"></script><script src="shell.js"></script>
+<script src="plan.js"></script><script src="app.js"></script><script src="voices.js"></script><script src="record.js"></script><script src="timer.js"></script><script src="shell.js"></script>
 </body></html>

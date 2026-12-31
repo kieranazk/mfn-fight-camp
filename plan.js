@@ -116,7 +116,7 @@ const CHEER=['🦥 The sloth is winning.','🥚 One down. Cue the montage.','�
 // The coach's combos, by length: short, medium and long. MOVE has the word to show for each.
 const MOVE={jab:'Jab',backhand:'Backhand',hook:'Hook',left:'Left hook',slip:'Slip',body:'Backhand to body'};
 const COMBOS=[
- ['jab','jab jab','jab backhand','backhand','left','slip','jab slip','jab body','slip backhand','backhand left','backhand hook','jab hook'],
+ ['jab','jab jab','jab backhand','backhand','left','jab slip','jab body','slip backhand','backhand left','backhand hook','jab hook'],
  ['jab jab backhand','jab backhand left','jab backhand hook','jab backhand slip','slip backhand left','jab body left','jab slip backhand','slip jab backhand','body left backhand','backhand hook slip'],
  ['jab backhand slip backhand','jab jab backhand left','jab backhand left slip','slip backhand left backhand','jab body left backhand','jab jab slip backhand','jab backhand hook backhand','slip jab backhand left']].map(l=>l.map(c=>c.split(' ')));
 // Strength moves, and what to call them

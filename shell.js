@@ -8,7 +8,7 @@ const hash = async (pin, salt) => b64(await crypto.subtle.deriveBits({ name: 'PB
 
 // LOCK. It keeps people who pick up this phone out of the app. It does not encrypt what is saved.
 const open = () => { document.documentElement.classList.remove('locked'); $('lock').hidden = true; $('pin').value = ''; $('lockMsg').textContent = ''; dispatchEvent(new Event('resize')); };
-const shut = () => { if (!lockData()) return; if ($('set').open) $('set').close(); document.documentElement.classList.add('locked'); $('lock').hidden = false; $('unlock').hidden = !lockData().id; };
+const shut = () => { if (!lockData()) return; document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.documentElement.classList.add('locked'); $('lock').hidden = false; $('unlock').hidden = !lockData().id; };
 let asking = false;
 const scan = async quiet => {
   const l = lockData(); if (!l?.id || asking) return; asking = true;

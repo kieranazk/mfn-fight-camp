@@ -1,5 +1,5 @@
 // Saves progress on this phone, and syncs it to the owner's Google Sheet if one is connected.
-// The page talks to it through window.claude.use('db'), the same small interface as the first version.
+// The page talks to it through window.claude.use('db').
 {
 const KEY = 'mfn-docs', URLKEY = 'mfn-sync-url';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };

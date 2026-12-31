@@ -19,7 +19,8 @@
 <section id="tab-timer" class="tab" hidden><div class="in">
 <h2 class="vh">Round timer</h2>
 <div id="presets" class="chips" role="group" aria-label="Ready-made timers"></div>
-<div id="face"><p id="phase" role="status">Ready</p><p id="clock" class="big" role="timer">2:00</p><p id="round"></p></div>
+<div id="caller"></div>
+<div id="face"><p id="phase" role="status">Ready</p><p id="clock" class="big" role="timer">2:00</p><p id="round"></p><p id="call" hidden></p></div>
 <button class="btn solid" id="tDone" hidden></button>
 <div class="row mid"><button class="btn solid wide" id="go">Start</button><button class="btn" id="reset">Reset</button></div>
 <div id="steppers"></div>
@@ -49,7 +50,9 @@
 </div></section>
 
 <section id="tab-more" class="tab" hidden><div class="in">
-<h2>More</h2>
+<h2 class="vh">More</h2>
+<button id="hubCard"></button>
+<button id="comboCard"><span aria-hidden="true">📣</span><div><h3>Combo caller</h3><p>Shouts combos while you shadowbox</p></div></button>
 <button class="btn solid" id="openSet">⚙️ Settings and backup</button><p id="syncLine" class="soft" role="status"></p>
 <details open><summary>🚨 Get urgent help for</summary><ul><li>Severe tummy pain</li><li>Dark urine with bad muscle pain, swelling or weakness</li><li>A worsening headache, vomiting, confusion or passing out after a head knock: call 999 or go to A&amp;E</li></ul><p>After any suspected concussion, stop training and get checked before you return.</p></details>
 <details><summary>📅 Key dates</summary><dl><dt>1 Jan</dt><dd>Alcohol-free until the end of May</dd><dt>31 Jan</dt><dd>Aim to have medical and physio answers</dd><dt>1 Feb</dt><dd>Decide whether to do mobility twice a week</dd><dt>Early Mar</dt><dd>Opponent announced, sparring starts if cleared</dd><dt>25 Apr</dt><dd>Last day for hard sparring</dd><dt>26 Apr</dt><dd>Taper: half the volume, stay sharp</dd><dt>6 May</dt><dd><b>Media Fight Night</b></dd></dl></details>
@@ -58,6 +61,8 @@
 <nav id="tabs" aria-label="Main"><button data-t="train"><i>🥊</i>Train</button><button data-t="timer"><i>⏱️</i>Timer</button><button data-t="progress"><i>📈</i>Progress</button><button data-t="more"><i>☰</i>More</button></nav>
 
 <dialog id="sess" aria-labelledby="sT"><div class="bar"><button class="btn" id="sX" aria-label="Close">✕</button><h2 id="sT"></h2></div><div id="sBody"></div></dialog>
+
+<dialog id="hub" aria-labelledby="hT"><div class="bar"><button class="btn" id="hX" aria-label="Close">✕</button><h2 id="hT">Fight Night Hub</h2></div><div id="hBody"></div></dialog>
 
 <div id="lock" hidden><div class="glove" aria-hidden="true">🥊</div><h2>MFN Fight Camp</h2><button class="btn big" id="unlock">Unlock with fingerprint</button><form id="pinForm"><label for="pin">Or use your PIN</label><div class="row"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"><button class="btn">Go</button></div></form><p id="lockMsg" role="alert"></p></div>
 <dialog id="set" aria-labelledby="setT"><div class="row"><h2 id="setT">Settings</h2><button class="btn" id="closeSet">Done</button></div>

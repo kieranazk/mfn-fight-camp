@@ -81,3 +81,11 @@ h1{font-size:clamp(30px,9vw,46px)}#where{margin:8px 0 0;font-weight:700}
 .tick{display:flex;gap:12px;align-items:center;min-height:50px;font-weight:600}
 #pain{margin:0;color:var(--alert);font-weight:600}#chart{width:100%;height:220px;display:block}#chart text{font:600 13px Barlow,sans-serif;fill:var(--ink)}
 dl{margin:0;display:grid;grid-template-columns:92px minmax(0,1fr)}dt,dd{margin:0;padding:10px 0;border-top:1px solid var(--line)}dt{font-weight:700}
+/* combo caller and the hub */
+#caller .chips{margin:4px 0 8px}#call{font:400 28px/1.15 MyFont,Anton,sans-serif!important;background:#fff;color:#17110f;border:3px solid #17110f;border-radius:6px;margin:14px 4px 0!important;padding:12px 8px;min-height:92px;display:grid;place-items:center}
+#hubCard,#comboCard{display:flex;gap:16px;align-items:center;width:100%;text-align:left;border:3px solid #17110f;border-radius:12px;padding:16px;margin-bottom:16px;color:#17110f;background:#ffd21f;box-shadow:5px 5px 0 light-dark(#17110f,#0006)}
+#hubCard{background:#c8191e;color:#fff}#hubCard.open{background:#ffd21f;color:#17110f}#hubCard>span,#comboCard>span{font-size:50px;line-height:1}#hubCard>div,#comboCard>div{flex:1}#hubCard h3,#comboCard h3{font-size:23px;margin:0 0 4px}#hubCard p,#comboCard p{margin:0;line-height:1.35}#hubCard .xp{margin:10px 0 6px}
+#hub{padding:0}#hBody{padding:16px;max-width:640px;margin:auto}#hBody h3{margin:28px 0 8px;font-size:22px}#hBody h3 small{font:600 15px Barlow,sans-serif;color:var(--soft)}#hBody select{width:100%;min-height:48px;border:1px solid;border-radius:4px;background:var(--bg);padding:8px 10px;font-size:16px}#hBody .tick{display:flex;margin:0;border-top:1px solid var(--line)}
+#billBig{background:#c8191e repeating-conic-gradient(#0000 0 9deg,#0002 9deg 18deg);color:#fff;border:4px solid #17110f;border-radius:12px;text-align:center;padding:24px 12px;display:grid;gap:8px}#billBig b{font:400 40px/1 MyFont,Anton,sans-serif;color:#ffd21f;text-shadow:3px 3px 0 #17110f;overflow-wrap:anywhere}#billBig i{font:400 24px/1 MyFont,Anton,sans-serif}#billBig small{font-weight:700;font-size:16px}
+#gate{text-align:center;padding:32px 8px;font-size:18px}#gate span{font-size:90px;line-height:1}
+#hBody .tick input{width:30px!important}

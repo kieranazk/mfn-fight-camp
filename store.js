@@ -18,7 +18,7 @@ const put = (path, data) => {
   try { persist(); } catch (e) { if (before) docs[path] = before; else delete docs[path]; throw e; }
   clearTimeout(timer); timer = setTimeout(sync, 1500);
 };
-const valid = (p, d) => /^(weeks\/w([1-9]|1\d)|camp\/(checks|settings))$/.test(p) && d && typeof d.t === 'number' && d.data && typeof d.data === 'object' && !Array.isArray(d.data);
+const valid = (p, d) => /^(weeks\/w([1-9]|1\d)|camp\/(checks|settings|hub))$/.test(p) && d && typeof d.t === 'number' && d.data && typeof d.data === 'object' && !Array.isArray(d.data);
 // The newest change of each item wins.
 const merge = other => { let n = 0; for (const [p, d] of Object.entries(other || {})) if (valid(p, d) && d.t > (docs[p]?.t || 0)) { docs[p] = { t: d.t, data: d.data }; n++; } if (n) { persist(); tell(); } return n; };
 

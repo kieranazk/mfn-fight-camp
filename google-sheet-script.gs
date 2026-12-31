@@ -1,7 +1,7 @@
 // MFN Fight Camp: keeps a copy of your progress in this Google Sheet.
 // Paste it in Extensions > Apps Script, then Deploy > New deployment > Web app
 // (Execute as: Me. Who has access: Anyone). Treat the web app address like a password.
-const PATHS = /^(weeks\/w([1-9]|1\d)|camp\/(checks|settings))$/;
+const PATHS = /^(weeks\/w([1-9]|1\d)|camp\/(checks|settings|hub))$/;
 
 function doPost(e) {
   const lock = LockService.getScriptLock();

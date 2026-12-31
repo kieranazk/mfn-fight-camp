@@ -5,7 +5,7 @@ const fmt=(d,o={day:'numeric',month:'short'})=>d.toLocaleDateString('en-GB',o);
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())},since=()=>Math.round((today()-at(0))/DAY);
 const nowWeek=()=>Math.max(1,Math.min(19,Math.floor(since()/7)+1));
 {
-let weeks={},live=false,db=null,wk=nowWeek(),openId=null;
+let weeks={},hub={},live=false,db=null,wk=nowWeek(),openId=null;
 const dirty=new Set();let busy=false,timer=0,fail=false;
 const W=n=>weeks['w'+n]||{},isDone=(n,id)=>(W(n).done||{})[id],done=n=>PLANS[n-1].filter(s=>isDone(n,s.id)).length;
 
@@ -54,7 +54,7 @@ function paint(){
   for(const k of['p1','p2','energy','rest','notes'])put($(k),w[k]);
   $('dry').checked=!!w.dry;
   const hurt=['p1','p2'].filter(k=>w[k]>3);$('pain').textContent=hurt.length?'Your '+hurt.map(k=>NAME(k).toLowerCase()).join(' and ')+' went above 3/10. Cut back this week, and see a physio if it doesn’t settle.':'';
-  progress();
+  progress();hubCard();
   chart();paintSession()}
 const LEVELS=[[0,'🦥','Sloth'],[3,'🐓','Chicken chaser'],[8,'🦘','Bouncer'],[15,'🐺','Road dog'],[25,'🦍','Absolute unit'],[40,'🐅','Tiger'],[60,'🦈','Shark'],[80,'🐉','Dragon'],[100,'👑','Champ']];
 const THINGS=[[80,'washing machine','🧺'],[480,'grand piano','🎹'],[1200,'small car','🚗'],[6000,'elephant','🐘'],[12000,'double-decker bus','🚌']];
@@ -133,13 +133,40 @@ $('sBody').addEventListener('change',e=>{
   if(f&&row&&row!='new'){const v=boxes(t.closest('.kg'));edit('w'+wk,o=>{const own=(o.extra||[]).find(p=>p.id==row);if(own){for(const k of['kg','reps','sets'])delete own[k];Object.assign(own,v)}else(o.log=o.log||{})[row]=v})}
   if(t.id=='whenD'&&t.value)edit('w'+wk,o=>{(o.done=o.done||{})[x.id]=t.value})});
 
+// FIGHT NIGHT HUB. It opens at the end of February, once the work is done.
+const GOAL=36,OPENS=new Date(2027,1,28);
+const total=()=>PLANS.reduce((a,_,i)=>a+done(i+1),0),earned=()=>!!hub.open||(today()>=OPENS&&total()>=GOAL);
+function hubCard(){
+  const c=$('hubCard'),n=total(),days=Math.round((OPENS-today())/DAY),pace=Math.min(GOAL,4*Math.max(0,Math.floor(since()/7)));
+  if(live&&!hub.open&&earned()){edit('hub',o=>{o.open=iso(today())});return}
+  c.className=earned()?'open':'';
+  c.innerHTML=earned()?`<span aria-hidden="true">🏟️</span><div><h3>Fight Night Hub</h3><p>You earned it. Step inside.</p></div>`
+    :`<span aria-hidden="true">🔒</span><div><h3>Fight Night Hub</h3><p><b>Earn the right to fight.</b> ${GOAL} sessions by 28 February.</p><div class="xp"><i style="width:${Math.min(100,n/GOAL*100)}%"></i></div><p>${n} of ${GOAL} · ${n>=GOAL?'Work done! Opens in '+days+(days==1?' day':' days'):days<=0?GOAL-n+' more and it opens':n>=pace?'On pace. Keep going':pace-n+' behind pace. Go and get it'}</p></div>`}
+const RING=['Power Chord','The Mosh Pit','Kid Distortion','Three-Chord Thunder','Stage Dive','The Encore','Feedback','Circle Pit','The Headliner','Loud Hands','Drop D','The Soundcheck','Double Kick','Last Orders'];
+const KIT=['Gloves','Wraps','Boots','Gum shield','Groin guard','Shorts and vest','Water and towel','Paperwork for the organisers','Food for after','Walkout song sent over'];
+const field=(k,label,ph,big)=>`<label>${label}${big?`<textarea data-h="${k}" rows="3" maxlength="1500" placeholder="${ph}">${esc(hub[k]||'')}</textarea>`:`<input data-h="${k}" maxlength="60" autocomplete="off" placeholder="${ph}" value="${esc(hub[k]||'')}">`}</label>`;
+const bill=()=>{const b=$('billBig');if(b)b.innerHTML=`<small>Media Fight Night · 6 May</small><b>${esc(hub.ring||'Your ring name')}</b><i>vs</i><b>${esc(hub.opp||'To be announced')}</b><small>${hub.song?'🎵 '+esc(hub.song):'3 x 2 minutes'}</small>`};
+function openHub(){
+  $('hBody').innerHTML=earned()?`<div id="billBig"></div>
+<h3>Your corner</h3>${field('ring','Ring name','For example, Power Chord')}<button class="btn" id="ringMe">🎲 Give me a ring name</button>${field('song','Walkout song','Artist and title')}
+<h3>Your opponent</h3>${field('opp','Name','You find out in early March')}<label>Stance<select data-h="stance">${['','Orthodox','Southpaw','Switches'].map(s=>`<option value="${s}"${s==(hub.stance||'')?' selected':''}>${s||'Not sure yet'}</option>`).join('')}</select></label>${field('good','What they do well','From sparring',1)}${field('gaps','Where they leave gaps','For example, drops the right hand after the jab',1)}
+<h3>Kit bag <small id="kN"></small></h3>${KIT.map((k,i)=>`<label class="tick"><input type="checkbox" data-kit="${i}"${(hub.kit||{})[i]?' checked':''}><span>${k}</span></label>`).join('')}`
+    :`<div id="gate"><span aria-hidden="true">🔒</span><h3>Not yet, champ</h3><p>${GOAL} sessions by 28 February is 4 a week. You’ve done ${total()}.</p><p>Miss the date and it still opens, as soon as you hit ${GOAL}.</p><p><b>What’s inside</b><br>Your fight poster, ring name, walkout song, opponent notes and kit bag.</p></div>`;
+  bill();kitN();if(!$('hub').open)$('hub').showModal();$('hub').scrollTop=0}
+const kitN=()=>{const k=$('kN');if(k)k.textContent=Object.values(hub.kit||{}).filter(Boolean).length+' of '+KIT.length+' packed'};
+$('hubCard').onclick=openHub;$('hX').onclick=()=>$('hub').close();
+$('hBody').onclick=e=>{if(e.target.id=='ringMe'){const left=RING.filter(n=>n!=hub.ring),n=left[Math.floor(Math.random()*left.length)];edit('hub',o=>{o.ring=n});document.querySelector('[data-h=ring]').value=n;bill()}};
+$('hBody').addEventListener('input',e=>{const{h}=e.target.dataset,v=e.target.value;if(h){edit('hub',o=>{o[h]=v});bill()}});
+$('hBody').addEventListener('change',e=>{const{kit}=e.target.dataset,v=e.target.checked;if(kit){edit('hub',o=>{(o.kit=o.kit||{})[kit]=v});kitN()}});
+$('comboCard').onclick=()=>{show('timer');const x=window.mfnWeek().find(x=>x.id=='shadow');window.mfnTimer.load(...x.timer,x)};
+
 // SAVING
 const msg=(t,retry)=>{$('msg').textContent=t;$('msg').hidden=!t;if(retry){const b=document.createElement('button');b.textContent='Try again';b.onclick=()=>{fail=false;flush()};$('msg').append(b)}};
-function edit(id,fn){if(!live)return;const o=JSON.parse(JSON.stringify(weeks[id]||{}));fn(o);weeks[id]=o;dirty.add(id);paint();clearTimeout(timer);timer=setTimeout(flush,300)}
+function edit(id,fn){if(!live)return;const o=JSON.parse(JSON.stringify(id=='hub'?hub:weeks[id]||{}));fn(o);if(id=='hub')hub=o;else weeks[id]=o;dirty.add(id);paint();clearTimeout(timer);timer=setTimeout(flush,300)}
 async function flush(){
   if(busy||!db)return;busy=true;
   while(dirty.size){const id=[...dirty][0];dirty.delete(id);
-    try{await db.doc('weeks/'+id).set(weeks[id]);fail=false;msg('')}
+    try{await db.doc(id=='hub'?'camp/hub':'weeks/'+id).set(id=='hub'?hub:weeks[id]);fail=false;msg('')}
     catch(e){dirty.add(id);fail=true;msg('That didn’t save. Keep the app open.',true);break}}
   busy=false}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!fail){clearTimeout(timer);flush()}});
@@ -165,6 +192,7 @@ addEventListener('resize',chart);
 (async()=>{
   try{db=await window.claude?.use('db')}catch(e){}
   if(!db)return msg('Your phone isn’t letting this app save. Check Chrome isn’t in Incognito.');
+  db.collection('camp').onSnapshot(s=>{s.docs.forEach(d=>{if(d.id=='hub'&&!dirty.has('hub')&&!busy)hub=d.data()});paint()});
   db.collection('weeks').onSnapshot(s=>{
     s.docs.forEach(d=>{if(!dirty.has(d.id)&&!busy)weeks[d.id]=d.data()});
     if(!live){live=true;msg('')}

@@ -8,3 +8,7 @@ A 19-week boxing camp tracker that installs as an app and works offline.
 - `google-sheet-script.gs` is the script for that sheet.
 
 No progress, names or health details belong in this repository.
+
+## Sound
+
+The coach and crowd are computer-made voices, mixed for this app. The coach is the "bm_lewis" voice of [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). The crowd is layered from a [Piper](https://github.com/rhasspy/piper) voice trained on the [VCTK corpus](https://datashare.ed.ac.uk/handle/10283/3443) (CC BY 4.0).

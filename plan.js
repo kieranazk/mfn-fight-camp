@@ -113,11 +113,11 @@ let PLANS=Array.from({length:19},(_,i)=>plan(i+1));
 
 const ICON={box1:'🥊',box2:'🥊',strength:'🏋️',cardio:'🏃',shadow:'👻',fight:'🔔',mobility:'🧘'};
 const CHEER=['🦥 The sloth is winning.','🥚 One down. Cue the montage.','🐓 Two done. Chasing chickens.','🔥 Three done. Warming up.','🦍 Four done. Absolute unit.','🐆 Five done. One to go.','🏆 Full house! Feet up.'];
-// Combos to call. Each move is [words, number]. Every set adds to the one before.
-const J=['jab','1'],C=['cross','2'],LH=['hook','3'],RH=['back hook','4'],LU=['uppercut','5'],RU=['back uppercut','6'],BJ=['body jab','1 to the body'],BH=['body hook','3 to the body'],SL=['slip','slip'],BL=['block','block'],BK=['step back','step back'],PV=['pivot','pivot'];
+// The coach's combos, by length: short, medium and long. MOVE has the word to show for each.
+const MOVE={jab:'Jab',backhand:'Backhand',hook:'Hook',left:'Left hook',slip:'Slip',body:'Backhand to body'};
 const COMBOS=[
- [[J],[J,J],[J,C],[J,J,C],[J,C,J],[J,SL],[J,C,BL],[BL,J,C],[J,BK],[SL,C],[J,C,SL,C],[BK,J,C]],
- [[J,C,LH],[LH],[J,LH],[C,LH,C],[J,C,LH,C],[SL,C,LH],[J,BJ],[J,C,PV],[LH,C],[BL,C,LH],[J,C,LH,SL],[J,J,C,LH]],
- [[J,C,LU],[RU,LH,C],[J,C,BH],[BH,LH],[J,RU,LH],[C,LU,C],[J,C,LH,RH],[SL,RU,LH],[J,BJ,C,LH],[J,C,LU,C],[BL,RU,LH,PV]]];
+ ['jab','jab jab','jab backhand','backhand','left','slip','jab slip','jab body','slip backhand','backhand left','backhand hook','jab hook'],
+ ['jab jab backhand','jab backhand left','jab backhand hook','jab backhand slip','slip backhand left','jab body left','jab slip backhand','slip jab backhand','body left backhand','backhand hook slip'],
+ ['jab backhand slip backhand','jab jab backhand left','jab backhand left slip','slip backhand left backhand','jab body left backhand','jab jab slip backhand','jab backhand hook backhand','slip jab backhand left']].map(l=>l.map(c=>c.split(' ')));
 // Strength moves, and what to call them
 const LIFTS={squat:'Squat',split:'Split squat',rdl:'Romanian deadlift',row:'One-arm row',curl:'Hamstring curl',ext:'Leg extension',calf:'Calf raise',pal:'Pallof press',cabrot:'Cable rotation',chop:'Woodchop',rot:'Ball rotation',thigh:'Thigh machines',bugs:'Dead bugs',bridge:'Hamstring bridges',wall:'Wall sits'};

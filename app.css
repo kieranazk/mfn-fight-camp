@@ -89,3 +89,4 @@ dl{margin:0;display:grid;grid-template-columns:92px minmax(0,1fr)}dt,dd{margin:0
 #billBig{background:#c8191e repeating-conic-gradient(#0000 0 9deg,#0002 9deg 18deg);color:#fff;border:4px solid #17110f;border-radius:12px;text-align:center;padding:24px 12px;display:grid;gap:8px}#billBig b{font:400 40px/1 MyFont,Anton,sans-serif;color:#ffd21f;text-shadow:3px 3px 0 #17110f;overflow-wrap:anywhere}#billBig i{font:400 24px/1 MyFont,Anton,sans-serif}#billBig small{font-weight:700;font-size:16px}
 #gate{text-align:center;padding:32px 8px;font-size:18px}#gate span{font-size:90px;line-height:1}
 #hBody .tick input{width:30px!important}
+.ticks{display:flex;gap:24px}

@@ -62,20 +62,22 @@ $('load').onchange = async e => { const f = e.target.files[0]; if (!f) return; t
 const fonts = (mode, run) => new Promise((ok, no) => { const o = indexedDB.open('mfn-font', 1); o.onupgradeneeded = () => o.result.createObjectStore('f'); o.onerror = () => no(o.error); o.onsuccess = () => { const t = o.result.transaction('f', mode), q = run(t.objectStore('f')); t.oncomplete = () => { ok(q.result); o.result.close(); }; t.onerror = t.onabort = () => no(t.error); }; });
 let face = null;
 const wear = async f => { const n = new FontFace('MyFont', f.data); await n.load(); if (face) document.fonts.delete(face); document.fonts.add(face = n); $('fontState').textContent = 'Using ' + f.name + '. It stays on this phone.'; $('fontOff').hidden = false; };
-// The first font inside a zip
+// The main font inside a zip: the one with the shortest name, as the others add Bold, Italic and so on
 const unzip = async buf => {
-  const v = new DataView(buf), text = new TextDecoder(); let e = buf.byteLength - 22;
+  const v = new DataView(buf), text = new TextDecoder(), found = []; let e = buf.byteLength - 22;
   while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
   if (e < 0) throw new Error('not a zip');
   for (let i = 0, p = v.getUint32(e + 16, true), n = v.getUint16(e + 10, true); i < n; i++) {
     const how = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), len = v.getUint16(p + 28, true), at = v.getUint32(p + 42, true), name = text.decode(new Uint8Array(buf, p + 46, len));
     if (/\.(otf|ttf)$/i.test(name) && !/__MACOSX/.test(name)) {
-      const from = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), raw = buf.slice(from, from + size);
-      return { name: name.split('/').pop(), data: how ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer() : raw };
+      found.push({ name: name.split('/').pop(), at, how, size });
     }
     p += 46 + len + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
   }
-  throw new Error('no font');
+  const f = found.sort((a, b) => a.name.length - b.name.length)[0];
+  if (!f) throw new Error('no font');
+  const from = f.at + 30 + v.getUint16(f.at + 26, true) + v.getUint16(f.at + 28, true), raw = buf.slice(from, from + f.size);
+  return { name: f.name, data: f.how ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer() : raw };
 };
 $('fontFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;

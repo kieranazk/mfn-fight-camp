@@ -14,21 +14,21 @@ const KG={ // suggested weight for weeks 1 to 17; weeks 4, 8, 12, 16 are lighter
  thigh:[40,50,50,40,50,60,60,50,60,60,60,50,60,60,60,50,50],
  pal:[5,5,5,5,7.5,7.5,7.5,5,10,10,10,7.5,10,10,10,7.5,7.5],
  rot:[0,0,0,0,0,7.5,7.5,5,10]};
-// One run a week at most, in place of that week's bike or swim. Weeks 1, 4, 8, 12 and 16 are easy ones off the feet.
-const JOG=(mins,b)=>({n:'Run',b,t:'Run: '+b,s:mins,l:['Keep to a pace where you can talk. Walk breaks are fine','Pick flat, soft ground where you can','Not the day before boxing','Sore or swollen joint? Do the same time on the bike']});
-const SPRINTS=(n,rest)=>({n:'Run',b:n+' x 2 min hard',t:'Run: 2-minute efforts',timer:[n,120,rest],s:n+' x 2 minutes hard, '+(rest==60?'1 minute':rest==90?'90 seconds':'2 minutes')+' walking between.',l:['10 minutes easy jog first, 5 minutes easy after','Hard means only a few words at a time, not flat out','Build up over the first two','Not the day before boxing','Sore or swollen joint? Do the same efforts on the bike']});
+// One planned run a week. Weeks 1, 4, 8, 12 and 16 are easy: run, bike or swim.
+const JOG=(mins,b)=>({n:'Cardio',b,t:'Cardio: '+b,s:mins,l:['Keep to a pace where you can talk. Walk breaks are fine','Pick flat, soft ground where you can','Running more? Add one short, easy run at a time, and only if the last one felt fine the next morning','Not the day before boxing','Sore or swollen joint? Do the same time on the bike']});
+const SPRINTS=(n,rest)=>({n:'Cardio',b:n+' x 2 min hard',t:'Cardio: 2-minute efforts',timer:[n,120,rest],s:n+' x 2 minutes hard, '+(rest==60?'1 minute':rest==90?'90 seconds':'2 minutes')+' walking between.',l:['10 minutes easy jog first, 5 minutes easy after','Hard means only a few words at a time, not flat out','Build up over the first two','Not the day before boxing','Sore or swollen joint? Do the same efforts on the bike']});
 const RUNS={2:JOG('20 minutes, easy.','20 min jog'),3:JOG('25 minutes, easy.','25 min jog'),5:JOG('About 30 to 40 minutes, easy.','5k jog'),6:SPRINTS(4,120),7:SPRINTS(5,120),9:JOG('About 30 to 40 minutes, easy.','5k jog'),10:SPRINTS(5,90),11:JOG('Easy pace all the way.','5k jog'),13:SPRINTS(6,90),14:JOG('Easy pace all the way.','5k jog'),15:SPRINTS(6,60),17:SPRINTS(4,120),18:JOG('20 minutes, easy. Finish feeling fresh.','20 min jog')};
-const cardio=w=>{const c=RUNS[w]?{...RUNS[w],l:[...RUNS[w].l,...(phase(w)==2?['Skip this if you spar twice this week']:[])]}:{n:'Bike or swim',b:w==1?'30 min easy':'25 min + bike test',t:'Bike or swim',s:w==1?'30 minutes easy. A run counts too.':'25 minutes easy. A rest week for your legs.',l:['Keep to a pace where you can talk','Swimming? Front crawl is kinder to knees than breaststroke',...(w>1?['Do your 20-minute bike test here, at the same steady effort each time. Log the km in Progress']:[])]};return c};
+const cardio=w=>{const c=RUNS[w]?{...RUNS[w],l:[...RUNS[w].l,...(phase(w)==2?['Skip this if you spar twice this week']:[])]}:{n:'Cardio',b:w==1?'30 min easy':'25 min easy',t:'Cardio: easy one',s:w==1?'30 minutes easy: run, bike or swim.':'25 minutes easy: run, bike or swim. Easier week, so keep it gentle.',l:['Keep to a pace where you can talk','Sore or swollen joint? Take the bike or pool']};return c};
 function plan(w){const K=k=>KG[k][w-1]+'kg';
   const p=phase(w),e=EASY.includes(w),sets=e||p==2?2:3,a=[];
   if(w==19)return[
     {id:'box1',day:1,n:'Boxing',b:'Tue 7:30am, light',t:'Tuesday: light boxing',s:'7:30am. Sharp and short.',l:['No sparring, no hard bag rounds']},
-    {id:'shadow',n:'Shadowbox',b:'2 light rounds',timer:[2,120,60],t:'Shadowboxing',s:'2 light rounds, any day before Thursday.',l:['2 minutes on, 1 minute off','Fast hands, relaxed shoulders, stop while fresh']},
+    {id:'shadow',n:'Shadow',b:'2 light rounds',timer:[2,120,60],t:'Shadowboxing',s:'2 light rounds, any day before Thursday.',l:['2 minutes on, 1 minute off','Fast hands, relaxed shoulders, stop while fresh']},
     {id:'fight',day:3,n:'Fight night',b:'Thu, 3 x 2 min',t:'Thursday: Media Fight Night',s:'3 x 2 minutes.',l:['Pack gloves, wraps, shoes, water and any medical paperwork','Eat a familiar meal 3 to 4 hours before','Only box if you are cleared and feel well']}];
   const spar=p==2?['If cleared: spar once this week, twice at most','With two spars, skip the run',...(w==17?['Last hard sparring of the camp this week']:[])]:p==3?['No hard sparring now']:['Technique only, no sparring yet'];
   a.push({id:'box1',day:1,n:'Boxing',b:'Tue 7:30am',t:'Tuesday: boxing',s:'7:30am'+WHERE()+'.',l:['Ask your trainer for one thing to work on this week',...spar]});
   a.push({id:'box2',day:3,n:'Boxing',b:'Thu 7:30am',t:'Thursday: boxing',s:p<3?'7:30am'+WHERE()+', then straight to work.':'7:30am. Keep it light, then straight to work.',l:[p<3?'Practise Tuesday’s one thing again':'No hard sparring now','Pack breakfast and work clothes the night before']});
-  a.push({id:'strength',n:'Strength',b:p==3?'25 min, light':'45 min, Fri or Sat',t:'Strength',s:p==3?'25 minutes, light. Best on Friday or Saturday.':'45 minutes at the leisure centre. Best on Friday or Saturday.',l:p==3?['Medicine ball rotation: 2 x 4 each side, 2 to 3kg, fast','One-arm row: 2 x 8 each side, 10kg','Pallof press: 2 x 8 each side, 5kg','No heavy legs']:[
+  a.push({id:'strength',n:'Strength',b:p==3?'25 min, light':'50 min, Fri or Sat',t:'Strength',s:p==3?'25 minutes, light. Best on Friday or Saturday.':'About 50 minutes at the leisure centre. Best on Friday or Saturday.',l:p==3?['Medicine ball rotation: 2 x 4 each side, 2 to 3kg, fast','One-arm row: 2 x 8 each side, 10kg','Pallof press: 2 x 8 each side, 5kg','No heavy legs']:[
     'Warm up: 2 easy rounds of shadowboxing, then 1 light set of '+(w%2==0?'split squats':'squats'),
     p==0?'🌀 Medicine ball woodchop: '+sets+' x 8 each side, 3 to 5kg':p==1?'🌀 Cable rotation: '+sets+' x 6 each side, '+K('rot'):'🌀 Medicine ball rotation: '+sets+' x 4 each side, 2 to 3kg, fast',
     ...(p==1?['Finish with medicine ball rotation: 1 x 6 each side, 3kg, quick']:[]),
@@ -39,13 +39,16 @@ function plan(w){const K=k=>KG[k][w-1]+'kg';
     'Hamstring curl: 2 x 10, '+K('curl'),
     'Leg extension: 2 x 10 each leg, '+K('ext')+', one leg at a time',
     'Calf raises on the leg press: 2 x 12, '+K('calf'),
+    'Dead bugs: 2 x 6 each side, lower back flat on the floor',
+    'Optional: hamstring bridges, '+sets+' x 8, slow on the way down',
+    'Optional: wall sits, '+sets+' x 30 seconds at a pain-free depth',
     'Optional: inner and outer thigh machines, 1 x 12 each, '+K('thigh'),
     'Right weight? You should finish each set with 2 to 3 good reps left. If it was a struggle or it hurt, go back to last week’s weight',
-    'Short on time? Alternate an upper-body and a leg move, and drop the thigh machines first',
+    'Short on time? Alternate an upper-body and a leg move, and skip the optional ones',
     ...(w==1?['First week: meant to feel easy while you learn the moves']:e?['Easier week: lighter weights and fewer sets, on purpose']:[])]});
   a.push({id:'cardio',...cardio(w)});
   const r=p==0?'3 rounds, slow and tidy.':p==1?(w<8?'4':'5')+' rounds, fast for the last 15 seconds.':p==2?'3 rounds at fight pace.':'2 to 3 rounds, light and sharp.';
-  a.push({id:'shadow',n:p==3?'Shadowbox':'Shadow + legs',b:'At home, any day',timer:[p==0||p==2?3:p==1?(w<8?4:5):2,120,60],t:p==3?'Shadowboxing at home':'Shadowboxing and legs at home',s:r+(p==3?'':' Then 10 minutes of leg and core work. Any day that suits.'),l:['2 minutes on, 1 minute off','Round 1: jab and feet. Stay balanced, never cross them','Round 2: jab-cross, hands back to your chin','Round 3: throw, then slip, block or step off',...(p==1?['Extra rounds: picture an opponent and mix it up']:p==2?['Rehearse for your opponent’s height and stance']:[]),'Stand tall with soft knees. If your knee complains, sit and work your hands','Film one round',...(p<3?['Then hamstring bridges: '+sets+' x 8, slow on the way down','Wall sits: '+sets+' x 30 seconds at a pain-free depth','Dead bugs: 2 x 6 each side, lower back flat on the floor']:[])]});
+  a.push({id:'shadow',n:'Shadow',b:'At home, any day',timer:[p==0||p==2?3:p==1?(w<8?4:5):2,120,60],t:'Shadowboxing',s:r+' At home, any day that suits.',l:['2 minutes on, 1 minute off','Round 1: jab and feet. Stay balanced, never cross them','Round 2: jab-cross, hands back to your chin','Round 3: throw, then slip, block or step off',...(p==1?['Extra rounds: picture an opponent and mix it up']:p==2?['Rehearse for your opponent’s height and stance']:[]),'Stand tall with soft knees. If your knee complains, sit and work your hands','Film one round']});
   a.push({id:'mobility',n:'Mobility',b:'10 min, once',t:'Mobility',s:'10 minutes, once a week. After strength, or on Sunday before your check-in.',l:[],fig:1});
   return a}
 const hd=(x,y)=>`<circle class="h" cx="${x}" cy="${y}" r="9"/>`,ln=(d,c='')=>`<path class="${c}" d="${d}"/>`,tx=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle">${s}</text>`;
@@ -91,9 +94,9 @@ const MOVES=[
  [0,120].map(o=>hd(38+o,24)+ln(`M${38+o} 38L${44+o} 76H${78+o}`)+ln(`M${27+o} 38L${32+o} 87H${72+o}M${52+o} 87V111`,'g')).join('')+ln('M78 76L108 70','m')+kb(106,80,5)+ln('M198 76L186 102','m')+kb(196,104,5)+ln('M228 74Q228 98 210 104M210 104l9-6M210 104l9 3','a')+two('1. Legs out','2. Pull heels back')],
 ['thigh',/^Optional: inner and outer thigh/,'Inner thigh (adductor): squeeze your knees together. Outer thigh (abductor): push them apart. Go slowly both ways and don’t force the stretch.',
  G+[60,180].map(x=>hd(x,24)+ln(`M${x} 38V76M${x} 44L${x-20} 70M${x} 44L${x+20} 70`)).join('')+ln('M60 76L53 88V107M60 76L67 88V107M180 76L156 86L152 107M180 76L204 86L208 107','m')+ln('M22 90H38M38 90l-7-4M38 90l-7 4M98 90H82M82 90l7-4M82 90l7 4M144 80H132M132 80l6-4M132 80l6 4M216 80H228M228 80l-6-4M228 80l-6 4','a')+two('Inner: squeeze in','Outer: push out')],
-['bridge',/^Then hamstring bridges/,'Lie on your back with your feet a bit further away than usual, heels down. Lift your hips, then take 3 seconds to lower them.',
+['bridge',/^Optional: hamstring bridges/,'Lie on your back with your feet a bit further away than usual, heels down. Lift your hips, then take 3 seconds to lower them.',
  G+hd(18,98)+ln('M32 104H70')+ln('M70 104L94 84L108 106','m')+hd(138,98)+ln('M152 104L190 82','m')+ln('M190 82L216 78L228 106','m')+ln('M178 64V44M178 44l-5 7M178 44l5 7','a')+two('1. Hips down','2. Hips up')],
-['wall',/^Wall sits/,'Slide your back down a wall and hold, with your feet well forward. Start high and only go lower if your knee is happy.',
+['wall',/^Optional: wall sits/,'Slide your back down a wall and hold, with your feet well forward. Start high and only go lower if your knee is happy.',
  G+ln('M24 12V111M144 12V111','g')+hd(37,28)+ln('M34 42V74M34 50L54 76')+ln('M34 74L64 84V107H74','m')+hd(157,42)+ln('M154 56V86M154 62L176 82')+ln('M154 86H190V107H200','m')+two('Easier: higher','Harder: lower')],
 ['calf',/^Calf raises/,'Put the balls of your feet on the lower edge of the plate, knees almost straight. Push through your toes, pause, then let your heels come back slowly. Keep the safety stops on.',
  [0,120].map(o=>hd(22+o,34)+ln(`M${27+o} 48L${42+o} 88`)+ln(`M${14+o} 50L${32+o} 100H${62+o}`,'g')).join('')+ln('M42 88L68 74L94 68')+ln('M94 68L95 52','m')+ln('M101 42V92M221 42V92','g')+ln('M162 88L184 74L204 68')+ln('M204 68L214 52','m')+ln('M176 48H200M200 48l-7-5M200 48l-7 5','a')+two('1. Heels back','2. Push through toes')],
@@ -107,8 +110,8 @@ const MOVES=[
  G+[60,180].map(x=>ln(`M${x} 72L${x-16} 88V107M${x} 72L${x+16} 88V107`)).join('')+hd(60,24)+ln('M60 38V72M60 44L46 58L52 38M60 44L74 58L68 38')+hd(202,30)+ln('M196 43L180 72','m')+ln('M194 48L178 58L188 40M194 48L208 62L212 44')+ln('M180 10V56','g')+ln('M206 12H224M224 12l-7-4M224 12l-7 4','a')+two('1. Guard','2. Slip off the line')]
 ];
 let PLANS=Array.from({length:19},(_,i)=>plan(i+1));
-const CHECKS=[['c1','Medical team has cleared me for contact'],['c2','Physio check done'],['c3','Trainers and organisers know what they need to about my health'],['c4','Asked the organisers what medical they need, and got it done'],['c5','Told my medical team I am training hard, and asked about a baseline check'],['c6','Got a gum shield, head guard and groin guard, or confirmed the club has them']];
+
 const ICON={box1:'🥊',box2:'🥊',strength:'🏋️',cardio:'🏃',shadow:'👻',fight:'🔔',mobility:'🧘'};
 const CHEER=['🦥 The sloth is winning.','🥚 One down. Cue the montage.','🐓 Two done. Chasing chickens.','🔥 Three done. Warming up.','🦍 Four done. Absolute unit.','🐆 Five done. One to go.','🏆 Full house! Feet up.'];
-// Moves with a weight to log, and what to call them
-const LIFTS={squat:'Squat',split:'Split squat',rdl:'Romanian deadlift',row:'One-arm row',curl:'Hamstring curl',ext:'Leg extension',calf:'Calf raise',pal:'Pallof press',cabrot:'Cable rotation',chop:'Woodchop',rot:'Ball rotation',thigh:'Thigh machines'};
+// Strength moves, and what to call them
+const LIFTS={squat:'Squat',split:'Split squat',rdl:'Romanian deadlift',row:'One-arm row',curl:'Hamstring curl',ext:'Leg extension',calf:'Calf raise',pal:'Pallof press',cabrot:'Cable rotation',chop:'Woodchop',rot:'Ball rotation',thigh:'Thigh machines',bugs:'Dead bugs',bridge:'Hamstring bridges',wall:'Wall sits'};

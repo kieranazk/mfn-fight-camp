@@ -34,9 +34,9 @@ function progress(saved) {
   const kinds = ['box1', 'box2', 'strength', 'cardio', 'shadow', 'mobility', 'fight'];
   for (let w = 1; w <= 19; w++) {
     const d = (saved['weeks/w' + w] || { data: {} }).data, done = d.done || {}, v = k => d[k] === undefined || d[k] === null ? '' : d[k];
-    rows.push([w].concat(kinds.map(k => done[k] || ''), [v('p1'), v('p2'), v('energy'), ['', 'Poor', 'Mixed', 'Good'][d.rest || 0] || '', v('bike'), d.dry ? 'Yes' : '', v('notes')]));
+    rows.push([w].concat(kinds.map(k => done[k] || ''), [v('p1'), v('p2'), v('energy'), ['', 'Poor', 'Mixed', 'Good'][d.rest || 0] || '', (d.runs || []).reduce((a, r) => a + (r.km || 0), 0) || '', Object.keys(d.log || {}).map(k => k + ' ' + [d.log[k].kg, d.log[k].reps, d.log[k].sets].join('/')).concat((d.extra || []).map(e => e.n + ' ' + [e.kg, e.reps, e.sets].join('/'))).join('; '), d.dry ? 'Yes' : '', v('notes')]));
   }
-  write(tab('Progress'), ['Week', 'Tue boxing', 'Thu boxing', 'Strength', 'Cardio', 'Home', 'Mobility', 'Fight', (names.p1 || 'Sore spot 1') + ' pain', (names.p2 || 'Sore spot 2') + ' pain', 'Energy', 'Sleep', '20 min bike (km)', 'Alcohol-free', 'Notes'], rows);
+  write(tab('Progress'), ['Week', 'Tue boxing', 'Thu boxing', 'Strength', 'Cardio', 'Home', 'Mobility', 'Fight', (names.p1 || 'Sore spot 1') + ' pain', (names.p2 || 'Sore spot 2') + ' pain', 'Energy', 'Sleep', 'Cardio (km)', 'Lifts (kg/reps/sets)', 'Alcohol-free', 'Notes'], rows);
 }
 
 function tab(name) { const s = SpreadsheetApp.getActiveSpreadsheet(); return s.getSheetByName(name) || s.insertSheet(name); }

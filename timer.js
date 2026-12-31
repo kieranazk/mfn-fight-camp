@@ -1,7 +1,7 @@
 // The round timer. Times come from the clock, so a slow phone doesn't drift.
 {
 const el=i=>document.getElementById(i),mm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-let set={rounds:3,work:120,rest:60},steps=[],i=0,end=0,left=0,running=false,tick=0,clacked=false,ctx=null,wake=null;
+let from=null,set={rounds:3,work:120,rest:60},steps=[],i=0,end=0,left=0,running=false,tick=0,clacked=false,ctx=null,wake=null;
 const STEP={rounds:['Rounds',1,1,20],work:['Round length',15,15,600],rest:['Rest',15,0,300]};
 const sound=(f,at,len,type='sine',vol=.5)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+len)};
 const bell=n=>{if(!ctx)return;for(let k=0;k<n;k++)for(const[f,v]of[[830,.5],[1245,.3],[2075,.2]])sound(f,k*.32,1.3,'sine',v);navigator.vibrate?.(n>1?[250,100,250,100,250]:400)};
@@ -12,7 +12,7 @@ const draw=()=>{
   const s=steps[i],idle=!running&&i==0&&left==steps[0][1],over=i>=steps.length;
   el('phase').textContent=over?'All done!':idle?'Ready':running?s[0]:'Paused';el('clock').textContent=over?'0:00':mm(idle?set.work:left);
   el('round').textContent=over?set.rounds+' rounds in the bank':idle?set.rounds+' x '+mm(set.work)+', '+mm(set.rest)+' rest':'Round '+s[2]+' of '+set.rounds;
-  el('face').className=over||idle?'':s[3];el('go').textContent=running?'Pause':over?'Go again':idle?'Start':'Carry on';el('steppers').hidden=el('presets').hidden=!(idle||over)};
+  el('face').className=over||idle?'':s[3];el('go').textContent=running?'Pause':over?'Go again':idle?'Start':'Carry on';el('steppers').hidden=el('presets').hidden=!(idle||over);el('tDone').hidden=!(over&&from);if(from)el('tDone').textContent='✅ Mark '+from.name+' done'};
 const reset=()=>{running=false;clearInterval(tick);plan();i=0;left=steps[0][1];stay(false);presets();controls();draw()};
 const loop=()=>{
   const now=Date.now();
@@ -32,7 +32,8 @@ el('steppers').onclick=e=>{const{k,d}=e.target.dataset;if(!k)return;const[,by,lo
 const ready=()=>[['Fight night',3,120,60],...window.mfnWeek().filter(x=>x.timer).map(x=>[x.id=='shadow'?'Shadowboxing':'Run efforts',...x.timer])];
 const presets=()=>{el('presets').innerHTML=ready().map(([n,r,w,b])=>`<button data-p="${r},${w},${b}" aria-pressed="${r==set.rounds&&w==set.work&&b==set.rest}">${n}: ${r} x ${mm(w)}</button>`).join('')};
 el('presets').onclick=e=>{const p=e.target.dataset.p;if(p)window.mfnTimer.load(...p.split(',').map(Number))};
-window.mfnTimer={load:(rounds,work,rest)=>{set={rounds,work,rest};reset()}};
+el('tDone').onclick=()=>{window.mfnDone(from.id);from=null;reset()};
+window.mfnTimer={load:(rounds,work,rest,x)=>{from=x?{id:x.id,name:x.n}:null;set={rounds,work,rest};reset()},start:()=>{if(!running)el('go').click()}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running){stay(true);loop()}});
 reset();
 }

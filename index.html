@@ -20,39 +20,38 @@
 <h2 class="vh">Round timer</h2>
 <div id="presets" class="chips" role="group" aria-label="Ready-made timers"></div>
 <div id="face"><p id="phase" role="status">Ready</p><p id="clock" class="big" role="timer">2:00</p><p id="round"></p></div>
+<button class="btn solid" id="tDone" hidden></button>
 <div class="row mid"><button class="btn solid wide" id="go">Start</button><button class="btn" id="reset">Reset</button></div>
 <div id="steppers"></div>
 <p class="soft">Bell at the start and end of each round, and a clack with 10 seconds left. Keep the app open and your volume up.</p>
 </div></section>
 
 <section id="tab-progress" class="tab" hidden><div class="in">
-<h2>Progress</h2>
-<div class="st"><div><span class="big" id="n1"></span>sessions done</div><div><span class="big" id="n3"></span>alcohol-free weeks</div></div>
-<h3>All 19 weeks</h3><div id="strip" role="group" aria-label="Choose a week. Bars show sessions completed"></div>
-<div class="ph"><span>Base</span><span>Build</span><span>Fight prep</span><span>Taper</span></div>
-<h3>Weights</h3><div id="lifts"></div>
-<details id="ci"><summary>Weekly check-in <span id="ciWeek"></span></summary>
+<h2 class="vh">Progress</h2>
+<div id="level"></div>
+<div class="st"><div><i>🥊</i><b class="big" id="n1"></b>sessions</div><div><i>🏃</i><b class="big" id="n2"></b>km covered</div><div><i>🚱</i><b class="big" id="n3"></b>dry weeks</div></div>
+<div id="heavy" class="card"></div>
+<div class="card"><h3>The road to fight night</h3><div id="strip" role="group" aria-label="Choose a week"></div></div>
+<div class="card"><h3>Trophy cabinet <small id="bN"></small></h3><div id="badges"></div></div>
+<div class="card"><h3>Your lifts</h3><div id="lifts"></div></div>
+<details id="ci" class="card"><summary>Weekly check-in <span id="ciWeek"></span></summary>
 <div class="f">
 <label><span id="n-p1">Sore spot 1</span><select id="p1"></select></label>
 <label><span id="n-p2">Sore spot 2</span><select id="p2"></select></label>
 <label>Energy <select id="energy"></select></label>
 <label>Sleep <select id="rest"><option value="">Choose</option><option value="1">Poor most nights</option><option value="2">Mixed</option><option value="3">Good most nights</option></select></label>
-<label id="bikeL">20-minute bike (km)<input id="bike" type="number" inputmode="decimal" min="0" max="30" step="0.1"></label>
 </div>
 <p id="pain" role="status"></p>
 <label class="tick"><input type="checkbox" id="dry"><span id="dryT">No alcohol this week</span></label>
 <label for="notes"><b>Notes</b></label><textarea id="notes" rows="3" maxlength="3000" placeholder="What your trainer said, what to fix"></textarea>
 </details>
-<div id="painBox"><h3>Pain, out of 10</h3><svg id="chart" role="img" aria-label="Weekly pain scores"></svg></div>
-<p id="bikeP"></p>
+<div id="painBox" class="card"><h3>Pain, out of 10</h3><svg id="chart" role="img" aria-label="Weekly pain scores"></svg></div>
 </div></section>
 
 <section id="tab-more" class="tab" hidden><div class="in">
 <h2>More</h2>
 <button class="btn solid" id="openSet">⚙️ Settings and backup</button><p id="syncLine" class="soft" role="status"></p>
 <details open><summary>🚨 Get urgent help for</summary><ul><li>Severe tummy pain</li><li>Dark urine with bad muscle pain, swelling or weakness</li><li>A worsening headache, vomiting, confusion or passing out after a head knock: call 999 or go to A&amp;E</li></ul><p>After any suspected concussion, stop training and get checked before you return.</p></details>
-<details><summary>🩺 Before you spar <span id="cN"></span></summary><p>May 6th stays provisional until the first two are done.</p><div id="checks"></div></details>
-<details><summary>📜 Rules for the camp</summary><ul><li>Pain up to 3/10 that settles by next morning is fine. Higher, or a swollen joint: cut back.</li><li>No strength or running the day before boxing.</li><li>One run a week for now. Busy week? Keep boxing and strength, drop the run.</li><li>Ice after hard sparring, not after weights. Sauna is for relaxing, never for cutting weight.</li><li>Check with your medical team before taking ibuprofen or similar.</li></ul></details>
 <details><summary>📅 Key dates</summary><dl><dt>1 Jan</dt><dd>Alcohol-free until the end of May</dd><dt>31 Jan</dt><dd>Aim to have medical and physio answers</dd><dt>1 Feb</dt><dd>Decide whether to do mobility twice a week</dd><dt>Early Mar</dt><dd>Opponent announced, sparring starts if cleared</dd><dt>25 Apr</dt><dd>Last day for hard sparring</dd><dt>26 Apr</dt><dd>Taper: half the volume, stay sharp</dd><dt>6 May</dt><dd><b>Media Fight Night</b></dd></dl></details>
 </div></section>
 </main>

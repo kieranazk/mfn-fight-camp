@@ -31,8 +31,11 @@ const leg=(j,near)=>{
   const h=near?j.hn:j.hf,k=near?j.ka:j.kb,a=near?j.a:j.b,ang=(near?j.p.pa:j.p.pb)||0,skin=near||j.front?C.skin:C.far,sh=near||j.front?C.shorts:C.shortsF,toe=j.front?add(a,near?2.5:-2.5,3.2):add(a,Math.cos(ang*R)*9,Math.sin(ang*R)*9+2.2*Math.cos(ang*R)),heel=j.front?a:add(a,-Math.sin(ang*R)*2.2,Math.cos(ang*R)*2.2);
   line([h,k,a],11.2,C.ink);line([h,k,a],8.6,skin);
   tattoo(k,a,near?INK1:INK2);
-  const cuff=mix(k,a,.92);line([mix(k,a,.85),cuff],9,C.sock);
-  line([cuff,a],10.4,C.ink);line([heel,toe],8,C.ink);line([mix(k,a,.95),mix(k,a,.99)],2.6,'#e9e9ea');
+  // white sock, then a white trainer with a grey sole and a dark heel
+  line([mix(k,a,.87),a],8.6,C.sock);
+  line([heel,toe],9.4,C.ink);line([heel,toe],6.8,'#fbfbf8');
+  if(j.front){line([add(toe,-2.6,2.4),add(toe,2.6,2.4)],1.6,'#b9bcc0');line([add(toe,-1.5,-1.2),add(toe,1.5,-1.2)],.8,'#9aa0a6')}
+  else{const u=[Math.cos(ang*R),Math.sin(ang*R)],at=(x,y)=>[heel[0]+u[0]*x-u[1]*y,heel[1]+u[1]*x+u[0]*y];line([at(-.8,2.6),at(9,2.6)],1.5,'#b9bcc0');line([at(-2.4,-1.4),at(-2.4,.8)],1.5,'#2b2b33');line([at(4,-2.2),at(5,-.8)],.8,'#9aa0a6');line([at(5.8,-2),at(6.8,-.6)],.8,'#9aa0a6')}
   const hem=mix(h,k,.7);line([h,hem],14,C.ink);line([h,hem],11.6,sh)};
 const arm=(j,near)=>{
   const s=near?j.sn:j.sf,e=near?j.en:j.ef,w=near?j.n:j.f,skin=near||j.front?C.skin:C.far,z=j.p.hs||1;

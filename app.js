@@ -13,10 +13,10 @@ const W=n=>weeks['w'+n]||{},isDone=(n,id)=>(W(n).done||{})[id],done=n=>PLANS[n-1
 const guide=t=>{const s=t.match(/(\d+) x (\d+)( seconds)?/)||[],[kg,what]=(t.split(' @')[1]||'').split('|');return{what,log:true,sets:s[1],reps:s[2],secs:!!s[3],kg}};
 // The moves of a session: those with a drawing. The other lines are tips.
 const parts=(x,n=wk)=>{
-  if(x.fig)return{moves:STRETCHES.map((f,i)=>({k:'st'+i,text:f[0],how:f[1],svg:f[2],h:120})),tips:['Hold each one gently and keep breathing']};
+  if(x.fig)return{moves:STRETCHES.map((f,i)=>({k:'st'+i,text:f[0],how:f[1]})),tips:['Hold each one gently and keep breathing']};
   const moves=[],tips=[];
   for(const l of x.l){const plain=l.replace(/^🌀 /,''),m=MOVES.find(m=>m[1].test(plain));
-    if(m)moves.push({k:m[0],text:plain.split(' @')[0].replace(/^Optional: (.)/,(_,c)=>c.toUpperCase())+(/^Optional/.test(plain)?' (optional)':''),opt:/^Optional/.test(plain),how:m[2],svg:m[3],h:136,...(x.id=='strength'?guide(plain):{})});else tips.push(l)}
+    if(m)moves.push({k:m[0],text:plain.split(' @')[0].replace(/^Optional: (.)/,(_,c)=>c.toUpperCase())+(/^Optional/.test(plain)?' (optional)':''),opt:/^Optional/.test(plain),how:m[2],...(x.id=='strength'?guide(plain):{})});else tips.push(l)}
   if(x.id=='strength')for(const e of ownFor(n)){const v=lastLog(n,e.id)||e;moves.push({k:e.id,text:e.n,opt:true,log:true,own:true,kg:v.kg,reps:v.reps,sets:v.sets})}
   if(x.id=='strength')moves.sort((a,b)=>a.text.localeCompare(b.text));
   return{moves,tips}};
@@ -94,7 +94,7 @@ function openSession(id,keep){
   $('sT').textContent=x.t;
   $('sBody').innerHTML=`<p>${esc(x.s)}</p>${x.timer?`<button class="btn solid fin" id="toTimer">⏱️ Start ${x.timer[0]} rounds</button>`:''}`
     +(id=='strength'?'<p class="soft">The boxes show my suggestion. Change any of them to what you did.</p>':'')
-    +moves.map(m=>{const last=m.log&&lastLog(wk,m.k);return`<div class="mv"><input type="checkbox" data-m="${m.k}" aria-label="${esc(m.text)}, done">${m.own?`<div class="mine"><b>${esc(m.text)}</b><button data-del="${esc(m.k)}">Remove</button></div>`:`<details><summary>${esc(m.text)}</summary><div class="fig"><svg viewBox="0 0 240 ${m.h}" role="img" aria-label="How to do it">${m.svg}</svg><p>${m.how}</p></div></details>`}${m.log?three(m.k,logOf(wk,m.k)?{sets:m.sets,reps:m.reps,...logOf(wk,m.k)}:m,m.secs,m.what)+(last?`<p class="last">Last time: ${sayLog(last)}</p>`:''):''}</div>`}).join('')
+    +moves.map(m=>{const last=m.log&&lastLog(wk,m.k);return`<div class="mv"><input type="checkbox" data-m="${m.k}" aria-label="${esc(m.text)}, done">${m.own?`<div class="mine"><b>${esc(m.text)}</b><button data-del="${esc(m.k)}">Remove</button></div>`:`<details><summary>${esc(m.text)}</summary><div class="fig"><button class="demo" aria-label="Demo. Tap to pause or play"><canvas data-demo="${m.k}"></canvas></button><p>${m.how}</p></div></details>`}${m.log?three(m.k,logOf(wk,m.k)?{sets:m.sets,reps:m.reps,...logOf(wk,m.k)}:m,m.secs,m.what)+(last?`<p class="last">Last time: ${sayLog(last)}</p>`:''):''}</div>`}).join('')
     +(id=='strength'?`<h3>Add an exercise</h3><p class="soft">It joins the list above, every week, until you remove it.</p>
 <form id="add"><label>Exercise<input id="aN" maxlength="40" autocomplete="off" placeholder="For example, Bench press" required></label>${three('new',{reps:8,sets:3})}<button class="btn">＋ Add exercise</button></form>`:'')
     +(id=='cardio'?`<h3>Log your cardio</h3>${(W(wk).runs||[]).map(v=>`<div class="mv own"><button class="btn" data-delrun="${esc(v.id)}" aria-label="Remove this one">✕</button><b>${[v.km?v.km+'km':'',v.min?v.min+' min':'',v.km&&v.min?pace(v)+' per km':''].filter(Boolean).join(' · ')}</b></div>`).join('')}
@@ -102,6 +102,8 @@ function openSession(id,keep){
     +(tips.length?`<ul class="tips">${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'')
     +'<p style="margin-top:18px"><button class="btn solid fin" id="fin"></button></p><label class="when" id="when">Done on <input type="date" id="whenD"></label>';
   paintSession();if(!$('sess').open)$('sess').showModal();$('sess').scrollTop=keep?was:0}
+// A demo plays while its details are open
+$('sBody').addEventListener('toggle',e=>{const c=e.target.querySelector?.('canvas');if(c)mfnDemo[e.target.open?'play':'stop'](c)},true);
 const pace=v=>{const s=Math.round(v.min*60/v.km);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function paintSession(){
   if(!openId||!$('fin'))return;const w=W(wk),v=isDone(wk,openId),e=(w.ex||{})[openId]||{};

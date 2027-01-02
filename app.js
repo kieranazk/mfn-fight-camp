@@ -12,20 +12,22 @@ const W=n=>weeks['w'+n]||{},isDone=(n,id)=>(W(n).done||{})[id],done=n=>PLANS[n-1
 // The plan's sets, reps and weight for a move
 const guide=t=>{const s=t.match(/(\d+) x (\d+)( seconds)?/)||[],[kg,what]=(t.split(' @')[1]||'').split('|');return{what,log:true,sets:s[1],reps:s[2],secs:!!s[3],kg}};
 // The moves of a session: those with a drawing. The other lines are tips.
-const parts=x=>{
+const parts=(x,n=wk)=>{
   if(x.fig)return{moves:STRETCHES.map((f,i)=>({k:'st'+i,text:f[0],how:f[1],svg:f[2],h:120})),tips:['Hold each one gently and keep breathing']};
   const moves=[],tips=[];
   for(const l of x.l){const plain=l.replace(/^🌀 /,''),m=MOVES.find(m=>m[1].test(plain));
     if(m)moves.push({k:m[0],text:plain.split(' @')[0].replace(/^Optional: (.)/,(_,c)=>c.toUpperCase())+(/^Optional/.test(plain)?' (optional)':''),opt:/^Optional/.test(plain),how:m[2],svg:m[3],h:136,...(x.id=='strength'?guide(plain):{})});else tips.push(l)}
+  if(x.id=='strength')for(const e of ownFor(n)){const v=lastLog(n,e.id)||e;moves.push({k:e.id,text:e.n,opt:true,log:true,own:true,kg:v.kg,reps:v.reps,sets:v.sets})}
   if(x.id=='strength')moves.sort((a,b)=>a.text.localeCompare(b.text));
   return{moves,tips}};
-const ticked=(n,x)=>{const p=parts(x).moves,e=(W(n).ex||{})[x.id]||{};return[p.filter(m=>e[m.k]).length,p.length]};
+const ticked=(n,x)=>{const p=parts(x,n).moves,e=(W(n).ex||{})[x.id]||{};return[p.filter(m=>e[m.k]).length,p.length]};
 // What was lifted: { kg, reps, sets }. Early entries had the weight alone.
 const logOf=(n,k)=>(W(n).log||{})[k]||((W(n).kg||{})[k]!=null?{kg:W(n).kg[k]}:null);
 const lastLog=(n,k)=>{for(let i=n-1;i>0;i--){const v=logOf(i,k);if(v)return v}};
-const extras=n=>W(n).extra||[],lastExtras=()=>{const m=new Map();for(let i=1;i<=19;i++)extras(i).forEach(e=>m.set(e.n.toLowerCase(),e));return[...m.values()]};
+// The person's own exercises, in every week from when they were added: { id, n, kg, reps, sets, off }
+const ownAll=()=>SET().own||[],ownFor=n=>ownAll().filter(e=>!e.off||logOf(n,e.id));
 const sayLog=v=>[v.kg!=null?v.kg+'kg':'',v.sets&&v.reps?v.sets+' x '+v.reps:''].filter(Boolean).join(', ');
-const volume=n=>{const e=(W(n).ex||{}).strength||{},one=v=>v?(v.kg||0)*(v.reps||0)*(v.sets||0):0;return Object.keys(e).reduce((a,k)=>a+one(logOf(n,k)),0)+extras(n).reduce((a,v)=>a+one(v),0)};
+const volume=n=>{const e=(W(n).ex||{}).strength||{},one=v=>v?(v.kg||0)*(v.reps||0)*(v.sets||0):0;return Object.keys(e).reduce((a,k)=>a+one(logOf(n,k)),0)};
 
 const opts=(lo,hi,a,b)=>'<option value="">Choose</option>'+Array.from({length:hi-lo+1},(_,i)=>`<option value="${i+lo}">${i+lo}${i==0?' – '+a:i+lo==hi?' – '+b:''}</option>`).join('');
 $('p1').innerHTML=$('p2').innerHTML=opts(0,10,'none','worst');$('energy').innerHTML=opts(1,10,'flat','flying');
@@ -72,8 +74,8 @@ function progress(){
   $('bN').textContent=B.filter(b=>b[3]).length+' of '+B.length;
   $('badges').innerHTML=B.map(b=>`<div class="${b[3]?'got':''}"><span aria-hidden="true">${b[3]?b[0]:'🔒'}</span><b>${b[1]}</b><small>${b[2]}</small></div>`).join('');
   // Each lift: the first and the latest weight
-  const own=new Map();all.forEach(w=>extras(w).forEach(e=>{if(e.kg)own.set(e.n.toLowerCase(),[e.n,...(own.get(e.n.toLowerCase())||[]).slice(1),[w,e.kg]])}));
-  const lifts=[...Object.entries(LIFTS).map(([k,name])=>[name,...all.filter(w=>logOf(w,k)?.kg>0).map(w=>[w,logOf(w,k).kg])]),...own.values()].filter(l=>l.length>1),top=Math.max(1,...lifts.map(l=>l.at(-1)[1]));
+  const own=ownAll().map(e=>[e.n,...all.filter(w=>logOf(w,e.id)?.kg>0).map(w=>[w,logOf(w,e.id).kg])]);
+  const lifts=[...Object.entries(LIFTS).map(([k,name])=>[name,...all.filter(w=>logOf(w,k)?.kg>0).map(w=>[w,logOf(w,k).kg])]),...own].filter(l=>l.length>1),top=Math.max(1,...lifts.map(l=>l.at(-1)[1]));
   $('lifts').innerHTML=lifts.length?lifts.map(([name,...v])=>{const a=v[0],z=v.at(-1),diff=+(z[1]-a[1]).toFixed(1);return`<div class="lift"><span>${esc(name)}</span><b>${z[1]}kg</b><i style="width:${Math.max(4,z[1]/top*100)}%"></i><small>${v.length<2?'First logged in week '+z[0]:diff>0?'📈 Up '+diff+'kg since week '+a[0]:diff<0?'Down '+-diff+'kg since week '+a[0]:'Holding steady since week '+a[0]}</small></div>`}).join(''):'<p>Tick off a strength move and it shows here.</p>'}
 function chart(){
   const c=$('chart'),pts=k=>PLANS.map((_,i)=>[i+1,W(i+1)[k]]).filter(p=>typeof p[1]=='number'),K=pts('p1'),S=pts('p2');
@@ -92,9 +94,9 @@ function openSession(id,keep){
   $('sT').textContent=x.t;
   $('sBody').innerHTML=`<p>${esc(x.s)}</p>${x.timer?`<button class="btn solid fin" id="toTimer">⏱️ Start ${x.timer[0]} rounds</button>`:''}`
     +(id=='strength'?'<p class="soft">The boxes show my suggestion. Change any of them to what you did.</p>':'')
-    +moves.map(m=>{const last=m.log&&lastLog(wk,m.k);return`<div class="mv"><input type="checkbox" data-m="${m.k}" aria-label="${esc(m.text)}, done"><details><summary>${esc(m.text)}</summary><div class="fig"><svg viewBox="0 0 240 ${m.h}" role="img" aria-label="How to do it">${m.svg}</svg><p>${m.how}</p></div></details>${m.log?three(m.k,logOf(wk,m.k)?{sets:m.sets,reps:m.reps,...logOf(wk,m.k)}:m,m.secs,m.what)+(last?`<p class="last">Last time: ${sayLog(last)}</p>`:''):''}</div>`}).join('')
-    +(id=='strength'?`<h3>Your own exercises</h3>${[...extras(wk)].sort((a,b)=>a.n.localeCompare(b.n)).map(e=>`<div class="mv own"><button class="btn" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.n)}">✕</button><b>${esc(e.n)}</b>${three(e.id,e)}</div>`).join('')}
-<form id="add"><label>Exercise<input id="aN" maxlength="40" autocomplete="off" placeholder="For example, Bench press" list="aL" required></label><datalist id="aL">${lastExtras().map(e=>`<option value="${esc(e.n)}">`).join('')}</datalist>${three('new',{reps:8,sets:3})}<button class="btn">＋ Add exercise</button></form>`:'')
+    +moves.map(m=>{const last=m.log&&lastLog(wk,m.k);return`<div class="mv"><input type="checkbox" data-m="${m.k}" aria-label="${esc(m.text)}, done">${m.own?`<div class="mine"><b>${esc(m.text)}</b><button data-del="${esc(m.k)}">Remove</button></div>`:`<details><summary>${esc(m.text)}</summary><div class="fig"><svg viewBox="0 0 240 ${m.h}" role="img" aria-label="How to do it">${m.svg}</svg><p>${m.how}</p></div></details>`}${m.log?three(m.k,logOf(wk,m.k)?{sets:m.sets,reps:m.reps,...logOf(wk,m.k)}:m,m.secs,m.what)+(last?`<p class="last">Last time: ${sayLog(last)}</p>`:''):''}</div>`}).join('')
+    +(id=='strength'?`<h3>Add an exercise</h3><p class="soft">It joins the list above, every week, until you remove it.</p>
+<form id="add"><label>Exercise<input id="aN" maxlength="40" autocomplete="off" placeholder="For example, Bench press" required></label>${three('new',{reps:8,sets:3})}<button class="btn">＋ Add exercise</button></form>`:'')
     +(id=='cardio'?`<h3>Log your cardio</h3>${(W(wk).runs||[]).map(v=>`<div class="mv own"><button class="btn" data-delrun="${esc(v.id)}" aria-label="Remove this one">✕</button><b>${[v.km?v.km+'km':'',v.min?v.min+' min':'',v.km&&v.min?pace(v)+' per km':''].filter(Boolean).join(' · ')}</b></div>`).join('')}
 <form id="addRun"><div class="kg"><label>KM<input id="rK" type="number" inputmode="decimal" min="0" max="100" step="0.01"></label><label>MINUTES<input id="rM" type="number" inputmode="decimal" min="0" max="600" step="0.5"></label></div><button class="btn">＋ Add it</button></form>`:'')
     +(tips.length?`<ul class="tips">${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'')
@@ -113,25 +115,23 @@ $('sBody').onclick=e=>{
   const x=PLANS[wk-1].find(p=>p.id==openId);if(!x)return;
   if(e.target.id=='toTimer'){$('sess').close();show('timer');window.mfnTimer.load(...x.timer,x);window.mfnTimer.start()}
   const{del,delrun}=e.target.dataset;
-  if(del){edit('w'+wk,o=>{o.extra=(o.extra||[]).filter(v=>v.id!=del)});openSession(x.id,true)}
+  if(del){if(e.target.dataset.sure){window.mfn.setSettings({own:ownAll().map(v=>v.id==del?{...v,off:true}:v)});edit('w'+wk,o=>{delete o.log?.[del];delete o.ex?.strength?.[del]});openSession(x.id,true)}else{e.target.dataset.sure=1;e.target.textContent='Sure? Tap again'}}
   if(delrun){edit('w'+wk,o=>{o.runs=(o.runs||[]).filter(v=>v.id!=delrun)});openSession(x.id,true)}
   if(e.target.id=='fin')edit('w'+wk,o=>{o.done=o.done||{};if(o.done[x.id])delete o.done[x.id];else o.done[x.id]=dayFor(x)})};
 // The three boxes of a row, as numbers
 const boxes=row=>{const o={};row.querySelectorAll('[data-f]').forEach(i=>{const v=parseFloat(i.value);if(v>=0)o[i.dataset.f]=Math.min(+i.max,v)});return o};
 $('sBody').addEventListener('submit',e=>{e.preventDefault();if(!live)return;const id='x'+Date.now();
-  if(e.target.id=='add'){const n=$('aN').value.trim();if(!n)return;const v=boxes(e.target);edit('w'+wk,o=>{(o.extra=o.extra||[]).push({id,n,...v})})}
+  if(e.target.id=='add'){const n=$('aN').value.trim();if(!n)return;const v=boxes(e.target);keepOwn(n,v,id,wk)}
   if(e.target.id=='addRun'){const km=parseFloat($('rK').value),min=parseFloat($('rM').value);if(!(km>0)&&!(min>0))return;edit('w'+wk,o=>{(o.runs=o.runs||[]).push({id,...(km>0?{km}:{}),...(min>0?{min}:{})});(o.done=o.done||{}).cardio=o.done.cardio||dayFor(PLANS[wk-1].find(p=>p.id=='cardio'))})}
   openSession(openId,true)});
 $('sBody').addEventListener('change',e=>{
   const x=PLANS[wk-1].find(p=>p.id==openId),{m,f}=e.target.dataset,t=e.target,row=t.closest('[data-row]')?.dataset.row;if(!x)return;
-  // A saved name brings back its last numbers
-  if(t.id=='aN'){const v=lastExtras().find(v=>v.n.toLowerCase()==t.value.trim().toLowerCase());if(v)document.querySelectorAll('#add [data-f]').forEach(i=>i.value=v[i.dataset.f]??'')}
   if(m)edit('w'+wk,o=>{const s=((o.ex=o.ex||{})[x.id]=o.ex[x.id]||{});if(t.checked)s[m]=true;else delete s[m];
     // A tick keeps the numbers in the boxes; an untick drops them unless they were changed by hand
     const b=document.querySelector(`[data-row="${m}"]`);if(b){o.log=o.log||{};if(t.checked){if(!o.log[m])o.log[m]={...boxes(b),auto:1}}else if(o.log[m]?.auto)delete o.log[m]}
     // The last move finishes the session
     if(t.checked&&!(o.done||{})[x.id]&&parts(x).moves.every(p=>p.opt||s[p.k]))(o.done=o.done||{})[x.id]=dayFor(x)});
-  if(f&&row&&row!='new'){const v=boxes(t.closest('.kg'));edit('w'+wk,o=>{const own=(o.extra||[]).find(p=>p.id==row);if(own){for(const k of['kg','reps','sets'])delete own[k];Object.assign(own,v)}else(o.log=o.log||{})[row]=v})}
+  if(f&&row&&row!='new'){const v=boxes(t.closest('.kg'));edit('w'+wk,o=>{(o.log=o.log||{})[row]=v})}
   if(t.id=='whenD'&&t.value)edit('w'+wk,o=>{(o.done=o.done||{})[x.id]=t.value})});
 
 // FIGHT NIGHT HUB. It opens at the end of February, once the work is done.
@@ -164,6 +164,12 @@ $('comboCard').onclick=()=>{show('timer');const x=window.mfnWeek().find(x=>x.id=
 // The adductor and abductor used to be one exercise: give each its own copy of what was logged
 const split=d=>{const t=d.ex?.strength?.thigh,l=d.log?.thigh??(d.kg?.thigh!=null?{kg:d.kg.thigh}:null);if(!t&&!l)return d;
   const o=JSON.parse(JSON.stringify(d));if(t){Object.assign(o.ex.strength,{add:true,abd:true});delete o.ex.strength.thigh}if(l){o.log={...o.log,add:l,abd:l};delete o.log.thigh;if(o.kg)delete o.kg.thigh}return o};
+// Puts an exercise in the list for good (or back in it), and logs it for the week
+const keepOwn=(n,v,id,w)=>{const old=ownAll().find(e=>e.n.toLowerCase()==n.toLowerCase()),k=old?old.id:id;
+  if(!old||old.off)window.mfn.setSettings({own:old?ownAll().map(e=>e.id==k?{...e,off:false}:e):[...ownAll(),{id:k,n,...v}]});
+  edit('w'+w,o=>{(o.log=o.log||{})[k]=v;((o.ex=o.ex||{}).strength=o.ex.strength||{})[k]=true})};
+// Exercises added before this version belonged to one week
+const adopt=()=>{for(let w=1;w<=19;w++){const old=W(w).extra;if(!old)continue;edit('w'+w,o=>{delete o.extra});for(const{id,n,...v}of old)keepOwn(n,v,id,w)}};
 // SAVING
 const msg=(t,retry)=>{$('msg').textContent=t;$('msg').hidden=!t;if(retry){const b=document.createElement('button');b.textContent='Try again';b.onclick=()=>{fail=false;flush()};$('msg').append(b)}};
 function edit(id,fn){if(!live)return;const o=JSON.parse(JSON.stringify(id=='hub'?hub:weeks[id]||{}));fn(o);if(id=='hub')hub=o;else weeks[id]=o;dirty.add(id);paint();clearTimeout(timer);timer=setTimeout(flush,300)}
@@ -199,7 +205,7 @@ addEventListener('resize',chart);
   db.collection('camp').onSnapshot(s=>{s.docs.forEach(d=>{if(d.id=='hub'&&!dirty.has('hub')&&!busy)hub=d.data()});paint()});
   db.collection('weeks').onSnapshot(s=>{
     s.docs.forEach(d=>{if(!dirty.has(d.id)&&!busy)weeks[d.id]=split(d.data())});
-    if(!live){live=true;msg('')}
+    if(!live){live=true;msg('');adopt()}
     paint()});
 })();
 }

@@ -90,6 +90,25 @@ $('fontFile').onchange = async e => {
 $('fontOff').onclick = async () => { await fonts('readwrite', s => s.delete('title')); if (face) document.fonts.delete(face); face = null; $('fontOff').hidden = true; $('fontState').textContent = 'Using the original font.'; };
 fonts('readonly', s => s.get('title')).then(f => f && wear(f)).catch(() => {});
 
+// UPDATES. A phone keeps an open app for days, so look for a new version each time it comes back.
+const VERSION = 9;
+const check = async tapped => {
+  const say = t => { if (tapped) $('verMsg').textContent = t; };
+  try {
+    const v = (await (await fetch('version.json?' + Date.now(), { cache: 'no-store' })).json()).version;
+    if (v <= VERSION) return say('You have the newest version.');
+    if (!tapped && (document.querySelector('dialog[open]') || window.mfnTimer.busy() || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))) return;
+    // Once for each version, so a slow server can't send it round in circles
+    if (!tapped && sessionStorage.getItem('mfn-tried') == v) return;
+    sessionStorage.setItem('mfn-tried', v); say('Updating…');
+    for (const k of await caches.keys()) if (k.startsWith('mfn-')) await caches.delete(k);
+    location.reload();
+  } catch { say('Can’t check right now. Try again when you’re online.'); }
+};
+$('ver').textContent = 'Version ' + VERSION; $('update').onclick = () => check(true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) check(false); });
+check(false);
+
 // INSTALL AND OFFLINE
 let prompt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; $('instBox').hidden = false; });

@@ -1,10 +1,10 @@
 // Newest version when online, last saved version when not.
-const CACHE = 'mfn-8', FILES = ['./', 'app.css', 'store.js', 'plan.js', 'app.js', 'voices.js', 'record.js', 'timer.js', 'shell.js', 'manifest.webmanifest', 'icons/icon-192.png', 'audio/lewis.mp3', 'audio/fable.mp3', 'audio/crowd.mp3', 'audio/cheer.mp3', 'icons/icon-512.png', 'fonts/anton-latin-400-normal.woff2', 'fonts/barlow-latin-400-normal.woff2', 'fonts/barlow-latin-500-normal.woff2', 'fonts/barlow-latin-600-normal.woff2', 'fonts/barlow-latin-700-normal.woff2'];
+const CACHE = 'mfn-9', FILES = ['./', 'app.css', 'store.js', 'plan.js', 'app.js', 'voices.js', 'record.js', 'timer.js', 'shell.js', 'manifest.webmanifest', 'icons/icon-192.png', 'audio/lewis.mp3', 'audio/fable.mp3', 'audio/crowd.mp3', 'audio/cheer.mp3', 'icons/icon-512.png', 'fonts/anton-latin-400-normal.woff2', 'fonts/barlow-latin-400-normal.woff2', 'fonts/barlow-latin-500-normal.woff2', 'fonts/barlow-latin-600-normal.woff2', 'fonts/barlow-latin-700-normal.woff2'];
 addEventListener('install', e => { skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); });
 addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('mfn-') && k !== CACHE) await caches.delete(k); await clients.claim(); })()));
 addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin || !u.href.startsWith(registration.scope)) return;
+  if (e.request.method !== 'GET' || u.origin !== location.origin || !u.href.startsWith(registration.scope) || u.pathname.endsWith('/version.json')) return;
   e.respondWith((async () => {
     const c = await caches.open(CACHE), saved = await c.match(e.request, { ignoreSearch: true });
     if (saved && /\/(fonts|icons|audio)\//.test(u.pathname)) return saved;

@@ -73,7 +73,7 @@ const presets=()=>{el('presets').innerHTML=ready().map(([n,id,r,w,b])=>`<button 
 el('presets').onclick=e=>{const{p,id}=e.target.dataset;if(p)window.mfnTimer.load(...p.split(',').map(Number),window.mfnWeek().find(x=>x.id==id))};
 el('tDone').onclick=()=>{window.mfnDone(from.id);from=null;reset()};
 window.mfnUseVoice=v=>{call.voice=v;asked='';coach=null;keep();caller()};
-window.mfnTimer={load:(rounds,work,rest,x)=>{from=x?{id:x.id,name:x.n}:null;run=x?.id=='cardio';set={rounds,work,rest};reset()},start:()=>{if(!running)el('go').click()}};
+window.mfnTimer={busy:()=>running||i>0,load:(rounds,work,rest,x)=>{from=x?{id:x.id,name:x.n}:null;run=x?.id=='cardio';set={rounds,work,rest};reset()},start:()=>{if(!running)el('go').click()}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running){stay(true);loop()}});
 reset();
 }

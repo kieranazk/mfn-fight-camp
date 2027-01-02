@@ -91,3 +91,4 @@ dl{margin:0;display:grid;grid-template-columns:92px minmax(0,1fr)}dt,dd{margin:0
 #hBody .tick input{width:30px!important}
 .ticks{display:flex;gap:24px}
 #rec{padding:0}#rBody{padding:16px;max-width:640px;margin:auto}.rr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0;font-weight:600}.rr .btn{padding:8px 14px}.rr .live{background:#c8191e;color:#fff;border-color:#c8191e}.rr small{display:block;color:var(--soft);font-weight:500;font-size:14px}
+.kg{align-items:end}

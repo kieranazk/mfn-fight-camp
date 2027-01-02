@@ -10,13 +10,14 @@ const dirty=new Set();let busy=false,timer=0,fail=false;
 const W=n=>weeks['w'+n]||{},isDone=(n,id)=>(W(n).done||{})[id],done=n=>PLANS[n-1].filter(s=>isDone(n,s.id)).length;
 
 // The plan's sets, reps and weight for a move
-const guide=t=>{const s=t.match(/(\d+) x (\d+)( seconds)?/)||[],kg=(t.match(/(?:\d+ to )?(\d+(?:\.\d+)?)kg/)||[])[1];return{log:true,sets:s[1],reps:s[2],secs:!!s[3],kg}};
+const guide=t=>{const s=t.match(/(\d+) x (\d+)( seconds)?/)||[],[kg,what]=(t.split(' @')[1]||'').split('|');return{what,log:true,sets:s[1],reps:s[2],secs:!!s[3],kg}};
 // The moves of a session: those with a drawing. The other lines are tips.
 const parts=x=>{
   if(x.fig)return{moves:STRETCHES.map((f,i)=>({k:'st'+i,text:f[0],how:f[1],svg:f[2],h:120})),tips:['Hold each one gently and keep breathing']};
   const moves=[],tips=[];
   for(const l of x.l){const plain=l.replace(/^🌀 /,''),m=MOVES.find(m=>m[1].test(plain));
-    if(m)moves.push({k:m[0],text:plain.replace(/^Optional: (.)/,(_,c)=>c.toUpperCase())+(/^Optional/.test(plain)?' (optional)':''),opt:/^Optional/.test(plain),how:m[2],svg:m[3],h:136,...(x.id=='strength'?guide(plain):{})});else tips.push(l)}
+    if(m)moves.push({k:m[0],text:plain.split(' @')[0].replace(/^Optional: (.)/,(_,c)=>c.toUpperCase())+(/^Optional/.test(plain)?' (optional)':''),opt:/^Optional/.test(plain),how:m[2],svg:m[3],h:136,...(x.id=='strength'?guide(plain):{})});else tips.push(l)}
+  if(x.id=='strength')moves.sort((a,b)=>a.text.localeCompare(b.text));
   return{moves,tips}};
 const ticked=(n,x)=>{const p=parts(x).moves,e=(W(n).ex||{})[x.id]||{};return[p.filter(m=>e[m.k]).length,p.length]};
 // What was lifted: { kg, reps, sets }. Early entries had the weight alone.
@@ -85,14 +86,14 @@ function chart(){
   c.innerHTML=h}
 
 // ONE SESSION
-const three=(k,v,secs)=>`<div class="kg" data-row="${k}"><label>KG<input type="number" inputmode="decimal" min="0" max="999" step="0.5" data-f="kg" value="${v.kg??''}" placeholder="–"></label><label>${secs?'SECS':'REPS'}<input type="number" inputmode="numeric" min="0" max="999" data-f="reps" value="${v.reps??''}"></label><label>SETS<input type="number" inputmode="numeric" min="0" max="99" data-f="sets" value="${v.sets??''}"></label></div>`;
+const three=(k,v,secs,what)=>`<div class="kg" data-row="${k}"><label>KG${what?' '+what.toUpperCase():''}<input type="number" inputmode="decimal" min="0" max="999" step="0.5" data-f="kg" value="${v.kg??''}" placeholder="–"></label><label>${secs?'SECS':'REPS'}<input type="number" inputmode="numeric" min="0" max="999" data-f="reps" value="${v.reps??''}"></label><label>SETS<input type="number" inputmode="numeric" min="0" max="99" data-f="sets" value="${v.sets??''}"></label></div>`;
 function openSession(id,keep){
   const x=PLANS[wk-1].find(p=>p.id==id);if(!x)return;openId=id;const{moves,tips}=parts(x),was=$('sess').scrollTop;
   $('sT').textContent=x.t;
   $('sBody').innerHTML=`<p>${esc(x.s)}</p>${x.timer?`<button class="btn solid fin" id="toTimer">⏱️ Start ${x.timer[0]} rounds</button>`:''}`
     +(id=='strength'?'<p class="soft">The boxes show my suggestion. Change any of them to what you did.</p>':'')
-    +moves.map(m=>{const last=m.log&&lastLog(wk,m.k);return`<div class="mv"><input type="checkbox" data-m="${m.k}" aria-label="${esc(m.text)}, done"><details><summary>${esc(m.text)}</summary><div class="fig"><svg viewBox="0 0 240 ${m.h}" role="img" aria-label="How to do it">${m.svg}</svg><p>${m.how}</p></div></details>${m.log?three(m.k,logOf(wk,m.k)?{sets:m.sets,reps:m.reps,...logOf(wk,m.k)}:m,m.secs)+(last?`<p class="last">Last time: ${sayLog(last)}</p>`:''):''}</div>`}).join('')
-    +(id=='strength'?`<h3>Your own exercises</h3>${extras(wk).map(e=>`<div class="mv own"><button class="btn" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.n)}">✕</button><b>${esc(e.n)}</b>${three(e.id,e)}</div>`).join('')}
+    +moves.map(m=>{const last=m.log&&lastLog(wk,m.k);return`<div class="mv"><input type="checkbox" data-m="${m.k}" aria-label="${esc(m.text)}, done"><details><summary>${esc(m.text)}</summary><div class="fig"><svg viewBox="0 0 240 ${m.h}" role="img" aria-label="How to do it">${m.svg}</svg><p>${m.how}</p></div></details>${m.log?three(m.k,logOf(wk,m.k)?{sets:m.sets,reps:m.reps,...logOf(wk,m.k)}:m,m.secs,m.what)+(last?`<p class="last">Last time: ${sayLog(last)}</p>`:''):''}</div>`}).join('')
+    +(id=='strength'?`<h3>Your own exercises</h3>${[...extras(wk)].sort((a,b)=>a.n.localeCompare(b.n)).map(e=>`<div class="mv own"><button class="btn" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.n)}">✕</button><b>${esc(e.n)}</b>${three(e.id,e)}</div>`).join('')}
 <form id="add"><label>Exercise<input id="aN" maxlength="40" autocomplete="off" placeholder="For example, Bench press" list="aL" required></label><datalist id="aL">${lastExtras().map(e=>`<option value="${esc(e.n)}">`).join('')}</datalist>${three('new',{reps:8,sets:3})}<button class="btn">＋ Add exercise</button></form>`:'')
     +(id=='cardio'?`<h3>Log your cardio</h3>${(W(wk).runs||[]).map(v=>`<div class="mv own"><button class="btn" data-delrun="${esc(v.id)}" aria-label="Remove this one">✕</button><b>${[v.km?v.km+'km':'',v.min?v.min+' min':'',v.km&&v.min?pace(v)+' per km':''].filter(Boolean).join(' · ')}</b></div>`).join('')}
 <form id="addRun"><div class="kg"><label>KM<input id="rK" type="number" inputmode="decimal" min="0" max="100" step="0.01"></label><label>MINUTES<input id="rM" type="number" inputmode="decimal" min="0" max="600" step="0.5"></label></div><button class="btn">＋ Add it</button></form>`:'')
@@ -160,6 +161,9 @@ $('hBody').addEventListener('input',e=>{const{h}=e.target.dataset,v=e.target.val
 $('hBody').addEventListener('change',e=>{const{kit}=e.target.dataset,v=e.target.checked;if(kit){edit('hub',o=>{(o.kit=o.kit||{})[kit]=v});kitN()}});
 $('comboCard').onclick=()=>{show('timer');const x=window.mfnWeek().find(x=>x.id=='shadow');window.mfnTimer.load(...x.timer,x)};
 
+// The adductor and abductor used to be one exercise: give each its own copy of what was logged
+const split=d=>{const t=d.ex?.strength?.thigh,l=d.log?.thigh??(d.kg?.thigh!=null?{kg:d.kg.thigh}:null);if(!t&&!l)return d;
+  const o=JSON.parse(JSON.stringify(d));if(t){Object.assign(o.ex.strength,{add:true,abd:true});delete o.ex.strength.thigh}if(l){o.log={...o.log,add:l,abd:l};delete o.log.thigh;if(o.kg)delete o.kg.thigh}return o};
 // SAVING
 const msg=(t,retry)=>{$('msg').textContent=t;$('msg').hidden=!t;if(retry){const b=document.createElement('button');b.textContent='Try again';b.onclick=()=>{fail=false;flush()};$('msg').append(b)}};
 function edit(id,fn){if(!live)return;const o=JSON.parse(JSON.stringify(id=='hub'?hub:weeks[id]||{}));fn(o);if(id=='hub')hub=o;else weeks[id]=o;dirty.add(id);paint();clearTimeout(timer);timer=setTimeout(flush,300)}
@@ -194,7 +198,7 @@ addEventListener('resize',chart);
   if(!db)return msg('Your phone isn’t letting this app save. Check Chrome isn’t in Incognito.');
   db.collection('camp').onSnapshot(s=>{s.docs.forEach(d=>{if(d.id=='hub'&&!dirty.has('hub')&&!busy)hub=d.data()});paint()});
   db.collection('weeks').onSnapshot(s=>{
-    s.docs.forEach(d=>{if(!dirty.has(d.id)&&!busy)weeks[d.id]=d.data()});
+    s.docs.forEach(d=>{if(!dirty.has(d.id)&&!busy)weeks[d.id]=split(d.data())});
     if(!live){live=true;msg('')}
     paint()});
 })();

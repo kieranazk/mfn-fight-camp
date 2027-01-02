@@ -5,7 +5,7 @@ const phase=w=>w<6?0:w<10?1:w<18?2:3, PH=['Base','Build','Fight prep','Taper'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const KG={ // suggested weight for weeks 1 to 17; weeks 4, 8, 12, 16 are lighter
  sq:[30,40,45,40,50,55,55,45,60,60,60,50,60,60,60,50,50],
- split:[0,10,0,8,0,10,0,8,0,12,0,10,0,12,0,10,0], // even weeks, in place of squats
+ split:[16,16,16,12,16,16,20,16,20,20,20,16,20,20,20,16,16], // one kettlebell
  rdl:[8,10,10,8,10,12,12,10,12,12,12,10,14,14,14,10,10],
  row:[10,12,12,10,12,14,14,12,14,14,14,12,14,14,14,12,12],
  curl:[20,25,25,20,30,30,30,25,30,30,30,25,30,30,30,25,25],
@@ -19,7 +19,8 @@ const JOG=(mins,b)=>({n:'Cardio',b,t:'Cardio: '+b,s:mins,l:['Keep to a pace wher
 const SPRINTS=(n,rest)=>({n:'Cardio',b:n+' x 2 min hard',t:'Cardio: 2-minute efforts',timer:[n,120,rest],s:n+' x 2 minutes hard, '+(rest==60?'1 minute':rest==90?'90 seconds':'2 minutes')+' walking between.',l:['10 minutes easy jog first, 5 minutes easy after','Hard means only a few words at a time, not flat out','Build up over the first two','Not the day before boxing','Sore or swollen joint? Do the same efforts on the bike']});
 const RUNS={2:JOG('20 minutes, easy.','20 min jog'),3:JOG('25 minutes, easy.','25 min jog'),5:JOG('About 30 to 40 minutes, easy.','5k jog'),6:SPRINTS(4,120),7:SPRINTS(5,120),9:JOG('About 30 to 40 minutes, easy.','5k jog'),10:SPRINTS(5,90),11:JOG('Easy pace all the way.','5k jog'),13:SPRINTS(6,90),14:JOG('Easy pace all the way.','5k jog'),15:SPRINTS(6,60),17:SPRINTS(4,120),18:JOG('20 minutes, easy. Finish feeling fresh.','20 min jog')};
 const cardio=w=>{const c=RUNS[w]?{...RUNS[w],l:[...RUNS[w].l,...(phase(w)==2?['Skip this if you spar twice this week']:[])]}:{n:'Cardio',b:w==1?'30 min easy':'25 min easy',t:'Cardio: easy one',s:w==1?'30 minutes easy: run, bike or swim.':'25 minutes easy: run, bike or swim. Easier week, so keep it gentle.',l:['Keep to a pace where you can talk','Sore or swollen joint? Take the bike or pool']};return c};
-function plan(w){const K=k=>KG[k][w-1]+'kg';
+// After '@' comes the suggested weight, for the boxes only, then what it counts
+function plan(w){const K=(k,what='')=>' @'+KG[k][w-1]+(what&&'|'+what);
   const p=phase(w),e=EASY.includes(w),sets=e||p==2?2:3,a=[];
   if(w==19)return[
     {id:'box1',day:1,n:'Boxing',b:'Tue 7:30am, light',t:'Tuesday: light boxing',s:'7:30am. Sharp and short.',l:['No sparring, no hard bag rounds']},
@@ -28,21 +29,23 @@ function plan(w){const K=k=>KG[k][w-1]+'kg';
   const spar=p==2?['If cleared: spar once this week, twice at most','With two spars, skip the run',...(w==17?['Last hard sparring of the camp this week']:[])]:p==3?['No hard sparring now']:['Technique only, no sparring yet'];
   a.push({id:'box1',day:1,n:'Boxing',b:'Tue 7:30am',t:'Tuesday: boxing',s:'7:30am'+WHERE()+'.',l:['Ask your trainer for one thing to work on this week',...spar]});
   a.push({id:'box2',day:3,n:'Boxing',b:'Thu 7:30am',t:'Thursday: boxing',s:p<3?'7:30am'+WHERE()+', then straight to work.':'7:30am. Keep it light, then straight to work.',l:[p<3?'Practise Tuesday’s one thing again':'No hard sparring now','Pack breakfast and work clothes the night before']});
-  a.push({id:'strength',n:'Strength',b:p==3?'25 min, light':'50 min, Fri or Sat',t:'Strength',s:p==3?'25 minutes, light. Best on Friday or Saturday.':'About 50 minutes at the leisure centre. Best on Friday or Saturday.',l:p==3?['Medicine ball rotation: 2 x 4 each side, 2 to 3kg, fast','One-arm row: 2 x 8 each side, 10kg','Pallof press: 2 x 8 each side, 5kg','No heavy legs']:[
-    'Warm up: 2 easy rounds of shadowboxing, then 1 light set of '+(w%2==0?'split squats':'squats'),
-    p==0?'🌀 Medicine ball woodchop: '+sets+' x 8 each side, 3 to 5kg':p==1?'🌀 Cable rotation: '+sets+' x 6 each side, '+K('rot'):'🌀 Medicine ball rotation: '+sets+' x 4 each side, 2 to 3kg, fast',
-    ...(p==1?['Finish with medicine ball rotation: 1 x 6 each side, 3kg, quick']:[]),
-    '🌀 Pallof press: '+sets+' x 8 each side, '+K('pal'),
-    '🌀 One-arm dumbbell row: '+sets+' x 8 each side, '+K('row'),
-    w%2==0?'Bulgarian split squat: '+sets+' x 8 each leg, '+K('split')+' in each hand':'Barbell squat: '+sets+' x '+(p==0?8:p==1?6:5)+', '+K('sq')+' total (bar + '+(KG.sq[w-1]-20)/2+'kg a side)',
-    'Dumbbell Romanian deadlift: '+sets+' x 8, '+K('rdl')+' in each hand',
-    'Hamstring curl: 2 x 10, '+K('curl'),
-    'Leg extension: 2 x 10 each leg, '+K('ext')+', one leg at a time',
-    'Calf raises on the leg press: 2 x 12, '+K('calf'),
+  a.push({id:'strength',n:'Strength',b:p==3?'25 min, light':'50 min, Fri or Sat',t:'Strength',s:p==3?'25 minutes, light. Best on Friday or Saturday.':'About 50 minutes at the leisure centre. Best on Friday or Saturday.',l:p==3?['Medicine ball rotation: 2 x 4 each side, fast @3','One-arm row: 2 x 8 each side @10','Pallof press: 2 x 8 each side @5','No heavy legs']:[
+    'Warm up: 2 easy rounds of shadowboxing, then 1 light set of squats',
+    p==0?'🌀 Medicine ball woodchop: '+sets+' x 8 each side @4':p==1?'🌀 Cable rotation: '+sets+' x 6 each side'+K('rot'):'🌀 Medicine ball rotation: '+sets+' x 4 each side, fast @3',
+    ...(p==1?['Medicine ball rotation: 1 x 6 each side, quick @3']:[]),
+    '🌀 Pallof press: '+sets+' x 8 each side'+K('pal'),
+    '🌀 One-arm dumbbell row: '+sets+' x 8 each side'+K('row'),
+    'Barbell squat: '+sets+' x '+(p==0?8:p==1?6:5)+K('sq','with bar'),
+    'Kettlebell split squat: '+sets+' x 8 each leg'+K('split'),
+    'Dumbbell Romanian deadlift: '+sets+' x 8'+K('rdl','each hand'),
+    'Hamstring curl: 2 x 10'+K('curl'),
+    'Leg extension: 2 x 10 each leg'+K('ext'),
+    'Calf raises on the leg press: 2 x 12'+K('calf'),
     'Dead bugs: 2 x 6 each side, lower back flat on the floor',
     'Optional: hamstring bridges, '+sets+' x 8, slow on the way down',
     'Optional: wall sits, '+sets+' x 30 seconds at a pain-free depth',
-    'Optional: inner and outer thigh machines, 1 x 12 each, '+K('thigh'),
+    'Optional: adductor machine, 1 x 12'+K('thigh'),
+    'Optional: abductor machine, 1 x 12'+K('thigh'),
     'Right weight? You should finish each set with 2 to 3 good reps left. If it was a struggle or it hurt, go back to last week’s weight',
     'Short on time? Alternate an upper-body and a leg move, and skip the optional ones',
     ...(w==1?['First week: meant to feel easy while you learn the moves']:e?['Easier week: lighter weights and fewer sets, on purpose']:[])]});
@@ -74,7 +77,7 @@ const guard=x=>ln(`M${x} 44L${x+12} 60L${x+17} 40`);
 const MOVES=[
 ['chop',/^Medicine ball woodchop/,'Start with the ball high on one side. Pull it down across your body to the opposite hip. Keep hold of the ball, go slowly, and let your back heel lift so your knee doesn’t twist.',
  G+stand(60,ln('M60 44L86 26','m')+kb(93,20))+stand(180,ln('M180 44L154 74','m')+kb(149,81)+ln('M212 24Q224 92 164 86M164 86l9-5M164 86l8 6','a'))+two('1. High','2. Opposite hip')],
-['rot',/^(Finish with medicine|Medicine) ball rotation/,'Hold the ball by one hip. Drive off the floor and turn quickly to the other hip, then brake and reset. Keep hold of the ball. Your back foot pivots so your knee doesn’t twist.',
+['rot',/^Medicine ball rotation/,'Hold the ball by one hip. Drive off the floor and turn quickly to the other hip, then brake and reset. Keep hold of the ball. Your back foot pivots so your knee doesn’t twist.',
  G+stand(60,ln('M60 44L84 64','m')+kb(91,70))+stand(180,ln('M180 44L156 64','m')+kb(149,70)+ln('M210 78Q180 100 158 86M158 86l10 0M158 86l3 9','a'))+two('1. Load one hip','2. Turn to the other')],
 ['pal',/^Pallof press/,'Stand side-on to the cable, hands at your chest. Press straight out, pause for 2 seconds and bring it back. It will try to turn you: don’t let it.',
  ln('M12 42V82M132 42V82')+ln('M12 62H60M132 62L180 32','a')+ln('M36 88H84M156 88H204')+hd(60,90)+hd(180,90)+ln('M36 88L42 66L60 62L78 66L84 88')+ln('M156 88L180 32L204 88','m')+tx(120,14,'From above')+two('1. Hands at chest','2. Press and hold')],
@@ -84,7 +87,7 @@ const MOVES=[
  G+hd(62,20)+ln('M60 36V70')+ln('M60 70L64 90L60 107H72','m')+ln('M60 42L70 52L56 40')+kb(53,40,9)+hd(186,38)+ln('M178 54L162 84')+ln('M162 84L198 82L188 107H200','m')+ln('M178 58L190 66L174 56')+kb(171,55,9)+ln('M142 48V74M142 74l-5-7M142 74l5-7','a')+two('1. Stand tall','2. Sit down slowly')],
 ['rdl',/^Dumbbell Romanian/,'Hold dumbbells by your thighs with soft knees. Push your hips back and slide the weights down your legs with a flat back. Stand up when you feel a mild hamstring stretch.',
  G+hd(60,22)+ln('M60 36V70L56 90L60 107H50M60 44L52 74')+kb(52,79,6)+hd(148,42)+ln('M202 64L192 88L196 107H186M164 52L170 84')+ln('M162 50L202 64','m')+kb(170,89,6)+ln('M210 48H230M230 48l-7-5M230 48l-7 5','a')+two('1. Stand tall','2. Hips back')],
-['split',/^Bulgarian split squat/,'Rest your back foot on a bench and hold a dumbbell in each hand. Drop straight down for 2 to 3 seconds, then drive up through your whole front foot. Do all the reps on one leg, then swap.',
+['split',/^Kettlebell split squat/,'Rest your back foot on a box or bench and hold the kettlebell close. Drop straight down for 2 to 3 seconds, then drive up through your whole front foot. Do all the reps on one leg, then swap.',
  G+[0,120].map(o=>ln(`M${6+o} 91H${32+o}M${11+o} 91V111M${27+o} 91V111`,'g')).join('')+hd(62,22)+ln('M62 36L60 68L44 88L20 84')+ln('M60 68L74 86V107H84','m')+ln('M62 44L64 70')+kb(64,77,6)+hd(182,38)+ln('M180 52L176 82L162 102L142 84')+ln('M176 82L202 84L198 107H208','m')+ln('M180 60L184 86')+kb(184,93,6)+ln('M222 50V76M222 76l-5-7M222 76l5-7','a')+two('1. Stand tall','2. Drop straight down')],
 ['ext',/^Leg extension/,'Start with your weaker leg, then match its weight and reps on the other. Straighten your knee smoothly, pause for a second, then lower for 3. No swinging or kicking. Shorten the range if your knee or the front of your thigh hurts.',
  [0,120].map(o=>hd(38+o,24)+ln(`M${38+o} 38L${44+o} 76H${78+o}`)+ln(`M${27+o} 38L${32+o} 87H${72+o}M${52+o} 87V111`,'g')).join('')+ln('M78 76L82 104','m')+kb(91,100,5)+ln('M198 76L226 68','m')+kb(222,58,5)+ln('M212 104Q230 98 230 82M230 82l-6 7M230 82l5 8','a')+two('1. Knee bent','2. Straighten slowly')],
@@ -92,8 +95,10 @@ const MOVES=[
  G+ln('M12 14V111M132 14V111','g')+ln('M12 56L32 60M132 56L206 60','a')+stand(60,ln('M60 44L32 60','m'))+stand(180,ln('M180 44L206 60','m')+ln('M160 90Q182 104 204 88M204 88l-10 0M204 88l-3 9','a'))+two('1. Near the machine','2. Turn away')],
 ['curl',/^Hamstring curl/,'Pull the pad down and back with your heels, then take 3 seconds to let it return. On a lying machine, curl your heels towards your bum instead.',
  [0,120].map(o=>hd(38+o,24)+ln(`M${38+o} 38L${44+o} 76H${78+o}`)+ln(`M${27+o} 38L${32+o} 87H${72+o}M${52+o} 87V111`,'g')).join('')+ln('M78 76L108 70','m')+kb(106,80,5)+ln('M198 76L186 102','m')+kb(196,104,5)+ln('M228 74Q228 98 210 104M210 104l9-6M210 104l9 3','a')+two('1. Legs out','2. Pull heels back')],
-['thigh',/^Optional: inner and outer thigh/,'Inner thigh (adductor): squeeze your knees together. Outer thigh (abductor): push them apart. Go slowly both ways and don’t force the stretch.',
- G+[60,180].map(x=>hd(x,24)+ln(`M${x} 38V76M${x} 44L${x-20} 70M${x} 44L${x+20} 70`)).join('')+ln('M60 76L53 88V107M60 76L67 88V107M180 76L156 86L152 107M180 76L204 86L208 107','m')+ln('M22 90H38M38 90l-7-4M38 90l-7 4M98 90H82M82 90l7-4M82 90l7 4M144 80H132M132 80l6-4M132 80l6 4M216 80H228M228 80l-6-4M228 80l-6 4','a')+two('Inner: squeeze in','Outer: push out')],
+['add',/^Optional: adductor machine/,'Inner thighs. Start with your knees apart and squeeze them together, then let them open slowly. Don’t force the stretch.',
+ G+[60,180].map(x=>hd(x,24)+ln(`M${x} 38V76M${x} 44L${x-20} 70M${x} 44L${x+20} 70`)).join('')+ln('M60 76L36 86L32 107M60 76L84 86L88 107','m')+ln('M180 76L173 88V107M180 76L187 88V107','m')+ln('M142 90H158M158 90l-7-4M158 90l-7 4M218 90H202M202 90l7-4M202 90l7 4','a')+two('1. Knees apart','2. Squeeze in')],
+['abd',/^Optional: abductor machine/,'Outer thighs. Start with your knees together and push them apart, then come back slowly.',
+ G+[60,180].map(x=>hd(x,24)+ln(`M${x} 38V76M${x} 44L${x-20} 70M${x} 44L${x+20} 70`)).join('')+ln('M60 76L53 88V107M60 76L67 88V107','m')+ln('M180 76L156 86L152 107M180 76L204 86L208 107','m')+ln('M146 76H134M134 76l6-4M134 76l6 4M214 76H226M226 76l-6-4M226 76l-6 4','a')+two('1. Knees together','2. Push out')],
 ['bridge',/^Optional: hamstring bridges/,'Lie on your back with your feet a bit further away than usual, heels down. Lift your hips, then take 3 seconds to lower them.',
  G+hd(18,98)+ln('M32 104H70')+ln('M70 104L94 84L108 106','m')+hd(138,98)+ln('M152 104L190 82','m')+ln('M190 82L216 78L228 106','m')+ln('M178 64V44M178 44l-5 7M178 44l5 7','a')+two('1. Hips down','2. Hips up')],
 ['wall',/^Optional: wall sits/,'Slide your back down a wall and hold, with your feet well forward. Start high and only go lower if your knee is happy.',
@@ -120,4 +125,4 @@ const COMBOS=[
  ['jab jab backhand','jab backhand left','jab backhand hook','jab backhand slip','slip backhand left','jab body left','jab slip backhand','slip jab backhand','body left backhand','backhand hook slip'],
  ['jab backhand slip backhand','jab jab backhand left','jab backhand left slip','slip backhand left backhand','jab body left backhand','jab jab slip backhand','jab backhand hook backhand','slip jab backhand left']].map(l=>l.map(c=>c.split(' ')));
 // Strength moves, and what to call them
-const LIFTS={squat:'Squat',split:'Split squat',rdl:'Romanian deadlift',row:'One-arm row',curl:'Hamstring curl',ext:'Leg extension',calf:'Calf raise',pal:'Pallof press',cabrot:'Cable rotation',chop:'Woodchop',rot:'Ball rotation',thigh:'Thigh machines',bugs:'Dead bugs',bridge:'Hamstring bridges',wall:'Wall sits'};
+const LIFTS={squat:'Squat',split:'Split squat',rdl:'Romanian deadlift',row:'One-arm row',curl:'Hamstring curl',ext:'Leg extension',calf:'Calf raise',pal:'Pallof press',cabrot:'Cable rotation',chop:'Woodchop',rot:'Ball rotation',add:'Adductor',abd:'Abductor',bugs:'Dead bugs',bridge:'Hamstring bridges',wall:'Wall sits'};

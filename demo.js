@@ -1,6 +1,6 @@
 // A cartoon boxer who acts out each move. A pose says where the hips, hands and feet are; the joints between are worked out.
 {
-const C={skin:'#eab896',far:'#cf9a78',tee:'#85878b',teeF:'#64666a',ink:'#17110f',shorts:'#222126',shortsF:'#151418',hair:'#a3a4a6',beard:'#4b3326',sock:'#fff',iron:'#3a3d42',steel:'#9aa0a6',red:'#c8191e',pad:'#2f4f9e',mat:'#e3d6cd',cable:'#5b5f66'};
+const C={skin:'#eab896',far:'#cf9a78',tee:'#85878b',teeF:'#64666a',ink:'#17110f',shorts:'#222126',shortsF:'#151418',hair:'#7d736c',top:'#4a332a',lock:'#7a5a4a',beard:'#6b4c3b',brow:'#3d2a22',sock:'#fff',iron:'#3a3d42',steel:'#9aa0a6',red:'#c8191e',pad:'#2f4f9e',mat:'#e3d6cd',cable:'#5b5f66'};
 const ARM=13.5,LEG=19,TORSO=30,GY=126,R=Math.PI/180;
 let g=null;
 const line=(p,w,c)=>{g.beginPath();g.moveTo(...p[0]);for(const q of p.slice(1))g.lineTo(...q);g.lineWidth=w;g.strokeStyle=c;g.stroke()};
@@ -21,7 +21,7 @@ const solve=(p,front)=>{
   [j.n,j.en]=hand(p.n,p.na!=null?dir(p.na,26):p.rn,j.sn,p.en,p.in??(front?-1:-1));[j.f,j.ef]=hand(p.f,p.rf,j.sf,p.ef,p.if??(front?1:-1));
   const foot=(at,h,k,side)=>{const q=k?at:reach(h,at,LEG);return[q,k||joint(h,q,LEG,side)]};
   [j.a,j.ka]=foot(p.a,j.hn,p.ka,p.ia??1);[j.b,j.kb]=foot(p.b,j.hf,p.kb,p.ib??(front?-1:1));
-  j.head=add(s0,...dir(p.hd??p.t??0,13.5));return j};
+  j.head=add(s0,...dir(p.hd??p.t??0,14.6));return j};
 
 const leg=(j,near)=>{
   const h=near?j.hn:j.hf,k=near?j.ka:j.kb,a=near?j.a:j.b,ang=(near?j.p.pa:j.p.pb)||0,skin=near||j.front?C.skin:C.far,sh=near||j.front?C.shorts:C.shortsF,toe=j.front?add(a,near?2.5:-2.5,3.2):add(a,Math.cos(ang*R)*9,Math.sin(ang*R)*9+2.2*Math.cos(ang*R)),heel=j.front?a:add(a,-Math.sin(ang*R)*2.2,Math.cos(ang*R)*2.2);
@@ -43,21 +43,31 @@ const torso=j=>{
   body(j.front?11.4:18.4,C.ink);body(j.front?8.8:15.8,C.tee);
   // shorts at the waist
   if(j.front){line([j.hf,j.hn],13,C.ink);line([j.hf,j.hn],10.6,C.shorts)}else{const t=mix(h,m,.1);line([h,t],15.6,C.shorts)}};
+const shape=(d,c,o=0)=>{const p=new Path2D(d);if(c){g.fillStyle=c;g.fill(p)}if(o){g.lineWidth=o;g.strokeStyle=C.ink;g.stroke(p)}return p};
+const FACE='M-7-5C-6.8-9.5 6.8-9.5 7-5L6.9 2.5Q6.7 6.6 4.2 9.2Q2.6 10.9 0 10.9Q-2.6 10.9-4.2 9.2Q-6.7 6.6-6.9 2.5Z',
+  SIDE='M5.4-7L6.1-2.2L8.1 1.3Q8.1 2.3 6.6 2.5L6.9 4.4L6.7 8.2Q6.2 10.6 3.6 10.6Q-.6 9.6-3 5.8L-5 5Q-7.4 1.4-7.2-4Q-6-9.4 0-9.4Q5-9.4 5.4-7Z';
 const head=j=>{
   const p=j.p;g.save();g.translate(...j.head);g.rotate((p.hd??p.t??0)*R);g.scale(1.06,1.06);
-  const skull=()=>{g.beginPath();g.ellipse(0,0,7.4,8.8,0,0,7)};
-  if(j.front){const x=(p.tw||0)*3;
-    for(const q of[-7.4,7.4]){g.beginPath();g.ellipse(q-x*.3,.8,1.6,2.3,0,0,7);g.fillStyle=C.skin;g.fill();g.lineWidth=1.2;g.strokeStyle=C.ink;g.stroke()}
-    skull();g.fillStyle=C.skin;g.fill();g.save();skull();g.clip();
-    g.fillStyle=C.beard;g.beginPath();g.moveTo(-9,.6);g.quadraticCurveTo(-5.5+x*.4,3.2,-3.6+x,2.9);g.quadraticCurveTo(x,1.7,3.6+x,2.9);g.quadraticCurveTo(5.5+x*.4,3.2,9,.6);g.lineTo(9,11);g.lineTo(-9,11);g.fill();
-    g.fillStyle=C.hair;g.beginPath();g.moveTo(-9,.4);g.quadraticCurveTo(-6.4,-3,-5+x*.3,-5);g.quadraticCurveTo(0,-6.6,5+x*.3,-5);g.quadraticCurveTo(6.4,-3,9,.4);g.lineTo(9,-11);g.lineTo(-9,-11);g.fill();g.restore();
-    line([[x-2,4.7],[x+2,4.7]],1.3,'#e39a8c');for(const q of[-2.7,2.7]){g.beginPath();g.arc(q+x,-.9,.95,0,7);g.fillStyle=C.ink;g.fill();line([[q+x-1.5,-2.9],[q+x+1.5,-2.9]],1,C.beard)}
-  }else{{const f=p.face??1;g.scale((f<0?-1:1)*Math.max(.8,Math.abs(f)),1)}skull();g.fillStyle=C.skin;g.fill();
-    g.beginPath();g.moveTo(6.6,-1.6);g.lineTo(9,1.4);g.lineTo(6.6,2);g.fillStyle=C.skin;g.fill();g.lineWidth=1.2;g.strokeStyle=C.ink;g.stroke();
-    g.save();skull();g.clip();g.fillStyle=C.beard;g.beginPath();g.moveTo(-2.4,-.5);g.quadraticCurveTo(-.8,3,3.4,2.6);g.lineTo(9,2.4);g.lineTo(9,11);g.lineTo(-3,11);g.quadraticCurveTo(-4,5,-2.4,-.5);g.fill();
-    g.fillStyle=C.hair;g.beginPath();g.moveTo(5.8,-5.4);g.quadraticCurveTo(0,-4.6,-.8,-1);g.lineTo(-2.6,1.4);g.lineTo(-4.6,4.6);g.lineTo(-10,4);g.lineTo(-9,-11);g.lineTo(9,-11);g.fill();g.restore();
-    g.beginPath();g.ellipse(-2.4,1,1.5,2.2,0,0,7);g.fillStyle=C.skin;g.fill();g.stroke();line([[4.4,4.9],[7,4.7]],1.2,'#e39a8c');g.beginPath();g.arc(4.6,-1,1,0,7);g.fillStyle=C.ink;g.fill();line([[3,-3],[6.4,-3.1]],1,C.beard)}
-  skull();g.lineWidth=1.5;g.strokeStyle=C.ink;g.stroke();g.restore()};
+  if(j.front){const x=(p.tw||0)*2.6;
+    for(const q of[-7.2,7.2]){g.beginPath();g.ellipse(q-x*.3,.4,1.5,2.4,0,0,7);g.fillStyle=C.skin;g.fill();g.lineWidth=1.2;g.strokeStyle=C.ink;g.stroke()}
+    g.save();g.clip(shape(FACE,C.skin));
+    shape('M-9-6H-5.7L-5.9.6H-9ZM9-6H5.7L5.9.6H9Z',C.hair);
+    g.translate(x,0);shape('M-12 .4L-5.8 .4Q-5.4 4.4-3.3 4.5Q-2.4 3.1 0 3.3Q2.4 3.1 3.3 4.5Q5.4 4.4 5.8 .4L12 .4V13H-12Z',C.beard);
+    line([[-1.9,5.9],[0,6.3],[1.9,5.9]],1.3,'#e39a8c');line([[.2,-.6],[.8,1.9],[-.4,2]],.8,C.far);
+    for(const q of[-2.9,2.9]){g.beginPath();g.ellipse(q,-1.1,1.45,1,0,0,7);g.fillStyle='#fff';g.fill();g.beginPath();g.arc(q,-1.1,.85,0,7);g.fillStyle='#3c5566';g.fill();line([[q-1.7,-3.1+(q<0?-.2:.2)],[q+1.7,-3.1+(q<0?.2:-.2)]],1.25,C.brow)}
+    g.restore();shape(FACE,0,1.5);
+    shape('M-7.2-4.4Q-8.6-9.4-5.8-11.6Q-4.6-13.6-2-13.2Q.4-14.8 3-13.6Q6.4-13.6 7.4-10.6Q8.4-7.6 7.2-4.4Q6.6-6.8 4.8-7.2Q1-6.2-2.4-7.2Q-5.8-7.4-7.2-4.4Z',C.top,1.4);
+    line([[-3.6,-9],[-1.8,-11.2]],.8,C.lock);line([[.2,-8.8],[2,-11.4]],.8,C.lock);line([[3.8,-9],[5.2,-11]],.8,C.lock)
+  }else{{const f=p.face??1;g.scale((f<0?-1:1)*Math.max(.8,Math.abs(f)),1)}
+    g.save();g.clip(shape(SIDE,C.skin));
+    shape('M-9-8H1.4L-.2-1.6L-.9 1.4H-3.4L-4.6 6H-10Z',C.hair);
+    shape('M-.9 .8Q-.2 4.3 2.6 4.3Q3.6 3.1 7.4 3.1V5.1L5 5.5L7.4 6V12H-4L-3.4 4.6Q-2.4 3-2.4 .8Z',C.beard);
+    g.beginPath();g.ellipse(3.9,-1,1.1,1,0,0,7);g.fillStyle='#fff';g.fill();g.beginPath();g.arc(4.4,-1,.85,0,7);g.fillStyle='#3c5566';g.fill();
+    line([[2.3,-3],[5.6,-3.1]],1.25,C.brow);line([[4.6,5.4],[7,5.2]],1.2,'#e39a8c');g.restore();shape(SIDE,0,1.5);
+    g.beginPath();g.ellipse(-2.2,.4,1.5,2.3,0,0,7);g.fillStyle=C.skin;g.fill();g.lineWidth=1.1;g.strokeStyle=C.ink;g.stroke();
+    shape('M5.7-5.8Q7.9-8 7.2-11Q5.4-13.8 2-13.2Q-.6-14.4-3-12.8Q-7.2-12-8-6.6Q-8.2-4.4-7.2-2.8Q-6-6.2-3-6.6Q.6-7 2-6.9Q4.4-7 5.7-5.8Z',C.top,1.4);
+    line([[2.2,-8.8],[4.2,-11.4]],.8,C.lock);line([[-1.4,-8.8],[.2,-11.4]],.8,C.lock);line([[-5,-8.2],[-3.6,-10.6]],.8,C.lock)}
+  g.restore()};
 
 // KIT
 const db=p=>{rect(p[0]-7,p[1]-3.6,4,7.2,C.iron);rect(p[0]+3,p[1]-3.6,4,7.2,C.iron);line([add(p,-3,0),add(p,3,0)],2,C.steel)};
@@ -76,25 +86,25 @@ const box={h:[97,88],t:8,f:[118,56],n:[110,53],a:[84,121],b:[112,121],if:-1,in:-
 const sit={h:[84,86],t:-8,hd:0,rn:[6,27],rf:[6,27]};
 const press={h:[70,106],t:-40,hd:-18,n:[78,112],f:[78,112]};
 const M={
- chop:{z:[1.18,100],v:'front',k:[[set(open,{n:[124,36],f:[119,40],tw:.6}),1.2,.5,'Start high'],[set(open,{h:[99,91],t:-7,n:[80,92],f:[75,90],tw:-.7}),1.8,.5,'Slowly across to the other hip']],top:j=>ball(add(mix(j.n,j.f,.5),0,-2))},
- rot:{z:[1.25,100],v:'front',k:[[set(open,{h:[102,89],n:[126,80],f:[121,80],tw:.9}),.9,.5,'Load one hip'],[set(open,{h:[98,89],n:[79,80],f:[74,80],tw:-.9}),.35,.5,'Fast to the other, then brake']],top:j=>ball(mix(j.n,j.f,.5))},
+ chop:{z:[1.1,100],v:'front',k:[[set(open,{n:[124,36],f:[119,40],tw:.6}),1.2,.5,'Start high'],[set(open,{h:[99,91],t:-7,n:[80,92],f:[75,90],tw:-.7}),1.8,.5,'Slowly across to the other hip']],top:j=>ball(add(mix(j.n,j.f,.5),0,-2))},
+ rot:{z:[1.16,100],v:'front',k:[[set(open,{h:[102,89],n:[126,80],f:[121,80],tw:.9}),.9,.5,'Load one hip'],[set(open,{h:[98,89],n:[79,80],f:[74,80],tw:-.9}),.35,.5,'Fast to the other, then brake']],top:j=>ball(mix(j.n,j.f,.5))},
  cabrot:{v:'front',k:[[set(open,{h:[97,88],n:[74,66],f:[68,66],tw:-.9}),1.5,.4,'Start near the machine'],[set(open,{h:[103,88],n:[132,66],f:[126,66],tw:.9}),.7,.6,'Turn hips, then shoulders']],back:()=>stack(22,64),top:j=>{line([[22,64],j.f],1.4,C.cable)}},
  pal:{v:'front',k:[[set(open,{n:[103,68],f:[97,68],hs:1,en:[115,73],ef:[85,73]}),1,.5,'Hands at your chest'],[set(open,{n:[104,72],f:[96,72],hs:2.2,en:[112,71],ef:[88,71]}),1,2,'Press out and hold. Don’t turn']],back:()=>stack(22,70),top:j=>line([[22,70],j.f],1.4,C.cable)},
  row:{z:[1.25,108],v:'side',k:[[{h:[80,86],t:70,hd:78,n:[110,101],f:[122,97],a:[76,122],b:[88,122],in:1},1.6,.3,'Lower it slowly'],[{h:[80,86],t:68,hd:78,n:[97,84],f:[122,97],a:[76,122],b:[88,122],in:1},.8,.5,'Pull to your hip']],back:()=>{rect(110,99,44,6,C.pad,3);rect(116,105,5,GY-105,C.steel);rect(143,105,5,GY-105,C.steel)},top:j=>db(j.n)},
- squat:{z:[1.18,97],v:'side',k:[[{h:[100,85],t:4,rn:[6,7],rf:[6,7],a:[102,122],b:[100,122],in:1,if:1},1,.5,'Drive up'],[{h:[83,104],t:34,hd:16,rn:[7,6],rf:[7,6],a:[102,122],b:[100,122],in:1,if:1},3,.3,'Down for 3']],top:j=>{const p=add(j.s,-5,1);dot(p,12,C.iron);dot(p,8,'#4b4f55',1);dot(p,2.4,C.steel)},order:'bar'},
- split:{z:[1.22,92],v:'side',k:[[{h:[99,86],t:5,rn:[1,26],rf:[1,26],a:[112,122],b:[70,103],pb:50},1,.4,'Drive up through your front foot'],[{h:[93,103],t:11,rn:[1,26],rf:[1,26],a:[112,122],b:[70,103],pb:50},2.5,.3,'Drop straight down']],back:()=>rect(50,108,30,GY-108,'#c99b62'),top:j=>kettle(add(j.n,0,1))},
- rdl:{z:[1.22,102],v:'side',k:[[set(stand,{rn:[4,26],rf:[3,26],n:null}),1,.5,'Stand tall'],[{h:[87,87],t:70,hd:62,rn:[-3,26],rf:[-4,26],a:[101,122],b:[99,122]},2.5,.3,'Push your hips back']],top:j=>db(j.n)},
- ext:{z:[1.3,94],v:'side',k:[[set(sit,{a:[106,106],b:[106,106]}),3,.3,'Lower for 3'],[set(sit,{a:[121,84],b:[106,106],pa:-70}),1,1,'Straighten and squeeze']],back:()=>seat(66,93,-6),top:j=>dot(add(j.a,2,-5),4,C.pad)},
- curl:{z:[1.3,94],v:'side',k:[[set(sit,{a:[121,88],b:[120,89],pa:-60,pb:-60}),3,.3,'Back out for 3'],[set(sit,{a:[97,108],b:[96,108],pa:20,pb:20}),1,.6,'Pull your heels back']],back:()=>seat(66,93,-6),top:j=>dot(add(j.a,0,5),4,C.pad)},
- add:{z:[1.3,100],v:'front',k:[[{h:[100,94],t:0,n:[116,95],f:[84,95],ka:[127,100],kb:[73,100],a:[128,120],b:[72,120]},2,.4,'Let them open slowly'],[{h:[100,94],t:0,n:[116,95],f:[84,95],ka:[108,102],kb:[92,102],a:[108,121],b:[92,121]},1,.8,'Squeeze together']],back:()=>{rect(80,46,40,50,C.pad,5);rect(74,95,52,7,C.pad,3)},top:j=>{rect(j.ka[0]-9,j.ka[1]-6,5,12,C.red);rect(j.kb[0]+4,j.kb[1]-6,5,12,C.red)}},
- abd:{z:[1.3,100],v:'front',k:[[{h:[100,94],t:0,n:[116,95],f:[84,95],ka:[106,102],kb:[94,102],a:[106,121],b:[94,121]},2,.4,'Come back slowly'],[{h:[100,94],t:0,n:[116,95],f:[84,95],ka:[127,100],kb:[73,100],a:[128,120],b:[72,120]},1,.8,'Push apart']],back:()=>{rect(80,46,40,50,C.pad,5);rect(74,95,52,7,C.pad,3)},top:j=>{rect(j.ka[0]+5,j.ka[1]-6,5,12,C.red);rect(j.kb[0]-10,j.kb[1]-6,5,12,C.red)}},
+ squat:{z:[1.1,97],v:'side',k:[[{h:[100,85],t:4,rn:[6,7],rf:[6,7],a:[102,122],b:[100,122],in:1,if:1},1,.5,'Drive up'],[{h:[83,104],t:34,hd:16,rn:[7,6],rf:[7,6],a:[102,122],b:[100,122],in:1,if:1},3,.3,'Down for 3']],top:j=>{const p=add(j.s,-5,1);dot(p,12,C.iron);dot(p,8,'#4b4f55',1);dot(p,2.4,C.steel)},order:'bar'},
+ split:{z:[1.14,92],v:'side',k:[[{h:[99,86],t:5,rn:[1,26],rf:[1,26],a:[112,122],b:[70,103],pb:50},1,.4,'Drive up through your front foot'],[{h:[93,103],t:11,rn:[1,26],rf:[1,26],a:[112,122],b:[70,103],pb:50},2.5,.3,'Drop straight down']],back:()=>rect(50,108,30,GY-108,'#c99b62'),top:j=>kettle(add(j.n,0,1))},
+ rdl:{z:[1.14,102],v:'side',k:[[set(stand,{rn:[4,26],rf:[3,26],n:null}),1,.5,'Stand tall'],[{h:[87,87],t:70,hd:62,rn:[-3,26],rf:[-4,26],a:[101,122],b:[99,122]},2.5,.3,'Push your hips back']],top:j=>db(j.n)},
+ ext:{z:[1.16,94],v:'side',k:[[set(sit,{a:[106,106],b:[106,106]}),3,.3,'Lower for 3'],[set(sit,{a:[121,84],b:[106,106],pa:-70}),1,1,'Straighten and squeeze']],back:()=>seat(66,93,-6),top:j=>dot(add(j.a,2,-5),4,C.pad)},
+ curl:{z:[1.16,94],v:'side',k:[[set(sit,{a:[121,88],b:[120,89],pa:-60,pb:-60}),3,.3,'Back out for 3'],[set(sit,{a:[97,108],b:[96,108],pa:20,pb:20}),1,.6,'Pull your heels back']],back:()=>seat(66,93,-6),top:j=>dot(add(j.a,0,5),4,C.pad)},
+ add:{z:[1.2,100],v:'front',k:[[{h:[100,94],t:0,n:[116,95],f:[84,95],ka:[127,100],kb:[73,100],a:[128,120],b:[72,120]},2,.4,'Let them open slowly'],[{h:[100,94],t:0,n:[116,95],f:[84,95],ka:[108,102],kb:[92,102],a:[108,121],b:[92,121]},1,.8,'Squeeze together']],back:()=>{rect(80,46,40,50,C.pad,5);rect(74,95,52,7,C.pad,3)},top:j=>{rect(j.ka[0]-9,j.ka[1]-6,5,12,C.red);rect(j.kb[0]+4,j.kb[1]-6,5,12,C.red)}},
+ abd:{z:[1.2,100],v:'front',k:[[{h:[100,94],t:0,n:[116,95],f:[84,95],ka:[106,102],kb:[94,102],a:[106,121],b:[94,121]},2,.4,'Come back slowly'],[{h:[100,94],t:0,n:[116,95],f:[84,95],ka:[127,100],kb:[73,100],a:[128,120],b:[72,120]},1,.8,'Push apart']],back:()=>{rect(80,46,40,50,C.pad,5);rect(74,95,52,7,C.pad,3)},top:j=>{rect(j.ka[0]+5,j.ka[1]-6,5,12,C.red);rect(j.kb[0]-10,j.kb[1]-6,5,12,C.red)}},
  bridge:{z:[1.4,98],v:'side',k:[[set(lie,{n:[92,122],f:[92,122],in:1,if:1,a:[132,122],b:[131,122]}),3,.4,'Lower for 3'],[{h:[96,102],t:-118,hd:-92,n:[90,122],f:[90,122],in:1,if:1,a:[130,122],b:[129,122]},1,.8,'Lift your hips']],back:mat},
  wall:{z:[1.1,90],v:'side',k:[[{h:[76,87],t:0,n:[86,96],f:[86,96],a:[97,122],b:[95,122]},1,.3,'Slide down'],[{h:[76,101],t:0,n:[92,96],f:[92,96],a:[97,122],b:[95,122]},1.6,4,'Hold']],back:()=>rect(56,16,11,GY-16,'#cdbfb5')},
  calf:{z:[1.25,108],v:'side',k:[[set(press,{a:[103,88],b:[103,88],pa:-112,pb:-112}),2,.3,'Heels come back slowly'],[set(press,{a:[103,88],b:[103,88],pa:-62,pb:-62}),.8,.8,'Push through your toes']],back:()=>{line([[62,116],[36,76]],9,C.ink);line([[62,116],[36,76]],7,C.pad);rect(58,114,26,6,C.pad,3);rect(66,120,6,6,C.steel)},top:j=>{const q=[j.a[0]+Math.cos(j.p.pa*R)*9+6.5,j.a[1]+Math.sin(j.p.pa*R)*9];line([add(q,-5,-14),add(q,9,20)],6,C.ink);line([add(q,-5,-14),add(q,9,20)],3.4,C.steel);line([add(q,4,2),[172,70]],4,C.iron)}},
  bugs:{z:[1.4,98],v:'side',k:(()=>{const o=set(lie,{h:[102,116],n:[74,92],f:[72,92],a:[122,98],b:[121,98],pa:-20,pb:-20});return[[o,1.5,.3,'Lower back flat'],[set(o,{n:[49,108],b:[139,113]}),2,.6,'Opposite arm and leg'],[o,1.5,.3,'Lower back flat'],[set(o,{f:[49,108],a:[139,113]}),2,.6,'Then swap']]})(),back:mat},
- jab:{z:[1.25,106],v:'side',k:[[box,.35,.9,'Hands up'],[set(box,{h:[102,89],t:12,hd:6,f:[142,54],a:[88,121],b:[118,121]}),.16,.14,'Jab!']]},
- cross:{z:[1.25,108],v:'side',k:[[box,.35,.8,'Hands up'],[set(box,{h:[101,89],t:11,f:[141,54]}),.16,.06,'Jab'],[set(box,{h:[103,89],t:17,hd:8,n:[145,55],f:[120,56],a:[85,117],pa:42}),.2,.2,'Backhand, heel turns'],[set(box,{h:[98,88]}),.3,.1,'Back to guard']]},
- slip:{z:[1.25,100],v:'front',k:[[set(open,{rn:[-3.5,-2],rf:[3.5,-2],in:1,if:-1,z:0}),.5,.9,'Hands up'],[set(open,{h:[103,92],t:19,hd:20,rn:[-3.5,-2],rf:[3.5,-2],in:1,if:-1,z:1}),.22,.5,'Slip off the line']],top:j=>{if(j.p.z>.15)glove([88-j.p.z*3,40+j.p.z*4],.5+j.p.z*.75)}},
+ jab:{z:[1.16,106],v:'side',k:[[box,.35,.9,'Hands up'],[set(box,{h:[102,89],t:12,hd:6,f:[142,54],a:[88,121],b:[118,121]}),.16,.14,'Jab!']]},
+ cross:{z:[1.16,108],v:'side',k:[[box,.35,.8,'Hands up'],[set(box,{h:[101,89],t:11,f:[141,54]}),.16,.06,'Jab'],[set(box,{h:[103,89],t:17,hd:8,n:[145,55],f:[120,56],a:[85,117],pa:42}),.2,.2,'Backhand, heel turns'],[set(box,{h:[98,88]}),.3,.1,'Back to guard']]},
+ slip:{z:[1.14,100],v:'front',k:[[set(open,{rn:[-3.5,-2],rf:[3.5,-2],in:1,if:-1,z:0}),.5,.9,'Hands up'],[set(open,{h:[103,92],t:19,hd:20,rn:[-3.5,-2],rf:[3.5,-2],in:1,if:-1,z:1}),.22,.5,'Slip off the line']],top:j=>{if(j.p.z>.15)glove([88-j.p.z*3,40+j.p.z*4],.5+j.p.z*.75)}},
  st0:{z:[1.4,92],v:'side',k:[[{h:[82,98],t:88,hd:128,c:9,n:[111,122],f:[110,122],ka:[82,118],kb:[81,118],a:[64,121],b:[63,121],pa:150,pb:150,in:1,if:1},2.5,.6,'Breathe out, round up'],[{h:[82,98],t:88,hd:48,c:-7,n:[111,122],f:[110,122],ka:[82,118],kb:[81,118],a:[64,121],b:[63,121],pa:150,pb:150,in:1,if:1},2.5,.6,'Breathe in, dip down']]},
  st1:{v:'side',above:true,k:(()=>{const o={h:[98,84],t:0,na:88,f:[124,58],ka:[117,84],kb:[116,86],a:[115,103],b:[114,105],pa:20,pb:20,face:1};return[[o,2.2,.7,'Arms together, knees bent'],[set(o,{na:-88,face:-1}),2.4,1.2,'Lift it over. Knees stay still']]})()},
  st2:{z:[1.55,92],v:'side',k:[[set(lie,{h:[98,116],n:[101,101],f:[102,100],kb:[108,99],b:[126,106],ka:[119,112],a:[109,97],pa:-60}),1.2,.5,'Ankle on the other knee'],[set(lie,{h:[98,115],hd:-82,n:[94,99],f:[95,98],kb:[99,97],b:[116,94],ka:[112,108],a:[101,95],pa:-60}),1.8,3,'Pull in and hold']],back:mat},

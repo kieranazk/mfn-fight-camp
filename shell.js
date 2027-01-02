@@ -91,7 +91,7 @@ $('fontOff').onclick = async () => { await fonts('readwrite', s => s.delete('tit
 fonts('readonly', s => s.get('title')).then(f => f && wear(f)).catch(() => {});
 
 // UPDATES. A phone keeps an open app for days, so look for a new version each time it comes back.
-const VERSION = 11;
+const VERSION = 12;
 const check = async tapped => {
   const say = t => { if (tapped) $('verMsg').textContent = t; };
   try {

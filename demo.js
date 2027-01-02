@@ -1,6 +1,6 @@
 // A cartoon boxer who acts out each move. A pose says where the hips, hands and feet are; the joints between are worked out.
 {
-const C={skin:'#eab896',far:'#cf9a78',tee:'#85878b',teeF:'#64666a',ink:'#17110f',shorts:'#222126',shortsF:'#151418',hair:'#7d736c',top:'#4a332a',lock:'#7a5a4a',beard:'#6b4c3b',brow:'#3d2a22',sock:'#fff',iron:'#3a3d42',steel:'#9aa0a6',red:'#c8191e',pad:'#2f4f9e',mat:'#e3d6cd',cable:'#5b5f66'};
+const C={skin:'#eab896',far:'#cf9a78',tee:'#85878b',teeF:'#64666a',ink:'#17110f',shorts:'#222126',shortsF:'#151418',hair:'#7d736c',top:'#4a332a',lock:'#7a5a4a',stub:'rgba(96,66,50,.36)',fleck:'rgba(70,46,36,.6)',brow:'#3d2a22',sock:'#fff',iron:'#3a3d42',steel:'#9aa0a6',red:'#c8191e',pad:'#2f4f9e',mat:'#e3d6cd',cable:'#5b5f66'};
 const ARM=13.5,LEG=19,TORSO=30,GY=126,R=Math.PI/180;
 let g=null;
 const line=(p,w,c)=>{g.beginPath();g.moveTo(...p[0]);for(const q of p.slice(1))g.lineTo(...q);g.lineWidth=w;g.strokeStyle=c;g.stroke()};
@@ -23,13 +23,17 @@ const solve=(p,front)=>{
   [j.a,j.ka]=foot(p.a,j.hn,p.ka,p.ia??1);[j.b,j.kb]=foot(p.b,j.hf,p.kb,p.ib??(front?-1:1));
   j.head=add(s0,...dir(p.hd??p.t??0,14.6));return j};
 
+// Small drawings along a bone: x runs down it from the joint, y across it
+const INK1=[['M3.4-1.6Q5-3 6.4-1.2Q7.6.6 9.4-.4Q10.8-1.4 11.6.2M5-2.2L4.4-3.6M6-1.6L7.2-2.8M8-.1L7.6 1.6M9.4-.4L10.4 1','#2d5a50',1.15],['M4.4 2.6L6 1.8M5.2 1.4V3','#2b2b33',.8],['M1.2 1.2a.9.9 0 1 0 .1 0','#2b2b33',.7],['M10.4 3L11.6 2L12.4 3.2','#8c2f2f',.8]],
+  INK2=[['M2.6-2.4L4.6-1.2L2.8 0ZM4.6-1.2H6.4','#2b2b33',.9],['M5.6 1H7.8V3.2H5.6Z','#2b2b33',.8],['M9-2.6Q10.6-2.8 10.4-1.2Q10.2 0 11.8.2M9.4-.8L10.4-1.2','#2d5a50',1],['M1.6 2.2L3 3M3 2.2L1.6 3','#8c2f2f',.8]];
+const tattoo=(p,q,ink)=>{g.save();g.translate(...p);g.rotate(Math.atan2(q[1]-p[1],q[0]-p[0]));for(const[d,c,w]of ink){g.lineWidth=w;g.strokeStyle=c;g.stroke(new Path2D(d))}g.restore()};
 const leg=(j,near)=>{
   const h=near?j.hn:j.hf,k=near?j.ka:j.kb,a=near?j.a:j.b,ang=(near?j.p.pa:j.p.pb)||0,skin=near||j.front?C.skin:C.far,sh=near||j.front?C.shorts:C.shortsF,toe=j.front?add(a,near?2.5:-2.5,3.2):add(a,Math.cos(ang*R)*9,Math.sin(ang*R)*9+2.2*Math.cos(ang*R)),heel=j.front?a:add(a,-Math.sin(ang*R)*2.2,Math.cos(ang*R)*2.2);
   line([h,k,a],11.2,C.ink);line([h,k,a],8.6,skin);
-  if(near){const t=mix(k,a,.42);g.save();g.translate(...t);g.rotate(Math.atan2(a[1]-k[1],a[0]-k[0]));g.lineWidth=1;g.strokeStyle='#2d5a50';g.beginPath();g.moveTo(-3.6,-.6);g.quadraticCurveTo(-1,-2.4,.6,0);g.quadraticCurveTo(2,2.2,4,.2);g.moveTo(-1.4,-1.4);g.lineTo(-2,-3);g.moveTo(1,.6);g.lineTo(.4,2.4);g.stroke();g.restore()}
-  const cuff=mix(k,a,.68);line([mix(k,a,.6),cuff],9,C.sock);
-  line([cuff,a],10.4,C.ink);line([heel,toe],8,C.ink);line([mix(cuff,a,.45),mix(cuff,a,.62)],3,'#e9e9ea');
-  const hem=mix(h,k,.72);line([h,hem],14,C.ink);line([h,hem],11.6,sh)};
+  tattoo(k,a,near?INK1:INK2);
+  const cuff=mix(k,a,.92);line([mix(k,a,.85),cuff],9,C.sock);
+  line([cuff,a],10.4,C.ink);line([heel,toe],8,C.ink);line([mix(k,a,.95),mix(k,a,.99)],2.6,'#e9e9ea');
+  const hem=mix(h,k,.7);line([h,hem],14,C.ink);line([h,hem],11.6,sh)};
 const arm=(j,near)=>{
   const s=near?j.sn:j.sf,e=near?j.en:j.ef,w=near?j.n:j.f,skin=near||j.front?C.skin:C.far,z=j.p.hs||1;
   line([s,e,w],9,C.ink);line([s,e,w],6.6,skin);const c=mix(s,e,.62);line([s,c],11,C.ink);line([s,c],8.6,near||j.front?C.tee:C.teeF);
@@ -46,27 +50,28 @@ const torso=j=>{
 const shape=(d,c,o=0)=>{const p=new Path2D(d);if(c){g.fillStyle=c;g.fill(p)}if(o){g.lineWidth=o;g.strokeStyle=C.ink;g.stroke(p)}return p};
 const FACE='M-7-5C-6.8-9.5 6.8-9.5 7-5L6.9 2.5Q6.7 6.6 4.2 9.2Q2.6 10.9 0 10.9Q-2.6 10.9-4.2 9.2Q-6.7 6.6-6.9 2.5Z',
   SIDE='M5.4-7L6.1-2.2L8.1 1.3Q8.1 2.3 6.6 2.5L6.9 4.4L6.7 8.2Q6.2 10.6 3.6 10.6Q-.6 9.6-3 5.8L-5 5Q-7.4 1.4-7.2-4Q-6-9.4 0-9.4Q5-9.4 5.4-7Z';
+const flecks=a=>{for(const q of a)dot(q,.34,C.fleck,0)};
 const head=j=>{
   const p=j.p;g.save();g.translate(...j.head);g.rotate((p.hd??p.t??0)*R);g.scale(1.06,1.06);
   if(j.front){const x=(p.tw||0)*2.6;
     for(const q of[-7.2,7.2]){g.beginPath();g.ellipse(q-x*.3,.4,1.5,2.4,0,0,7);g.fillStyle=C.skin;g.fill();g.lineWidth=1.2;g.strokeStyle=C.ink;g.stroke()}
     g.save();g.clip(shape(FACE,C.skin));
     shape('M-9-6H-5.7L-5.9.6H-9ZM9-6H5.7L5.9.6H9Z',C.hair);
-    g.translate(x,0);shape('M-12 .4L-5.8 .4Q-5.4 4.4-3.3 4.5Q-2.4 3.1 0 3.3Q2.4 3.1 3.3 4.5Q5.4 4.4 5.8 .4L12 .4V13H-12Z',C.beard);
+    g.translate(x,0);shape('M-12 .4L-5.8 .4Q-5.4 4.4-3.3 4.5Q-2.4 3.1 0 3.3Q2.4 3.1 3.3 4.5Q5.4 4.4 5.8 .4L12 .4V13H-12Z',C.stub);flecks([[-5.2,3.6],[-4.4,6],[-3.2,8],[-1.6,9.3],[0,8.2],[1.6,9.3],[3.2,8],[4.4,6],[5.2,3.6],[-2.2,4.3],[2.2,4.3],[0,9.9],[-2.6,6.6],[2.6,6.6]]);
     line([[-1.9,5.9],[0,6.3],[1.9,5.9]],1.3,'#e39a8c');line([[.2,-.6],[.8,1.9],[-.4,2]],.8,C.far);
     for(const q of[-2.9,2.9]){g.beginPath();g.ellipse(q,-1.1,1.45,1,0,0,7);g.fillStyle='#fff';g.fill();g.beginPath();g.arc(q,-1.1,.85,0,7);g.fillStyle='#3c5566';g.fill();line([[q-1.7,-3.1+(q<0?-.2:.2)],[q+1.7,-3.1+(q<0?.2:-.2)]],1.25,C.brow)}
     g.restore();shape(FACE,0,1.5);
-    shape('M-7.2-4.4Q-8.6-9.4-5.8-11.6Q-4.6-13.6-2-13.2Q.4-14.8 3-13.6Q6.4-13.6 7.4-10.6Q8.4-7.6 7.2-4.4Q6.6-6.8 4.8-7.2Q1-6.2-2.4-7.2Q-5.8-7.4-7.2-4.4Z',C.top,1.4);
-    line([[-3.6,-9],[-1.8,-11.2]],.8,C.lock);line([[.2,-8.8],[2,-11.4]],.8,C.lock);line([[3.8,-9],[5.2,-11]],.8,C.lock)
+    shape('M-7.1-4.2Q-8-8.4-6-9.9Q-3.4-11.4 0-11.3Q3.6-11.5 6.1-9.9Q8-8.4 7.1-4.2Q6.5-6.4 5-7Q1-7.6-2.6-7.1Q-6-6.8-7.1-4.2Z',C.top,1.4);
+    for(const[q,y]of[[-3.4,-8.4],[-.4,-8.8],[2.6,-8.6]])line([[q,y],[q+.8,y-1.1]],.7,C.lock);
   }else{{const f=p.face??1;g.scale((f<0?-1:1)*Math.max(.8,Math.abs(f)),1)}
     g.save();g.clip(shape(SIDE,C.skin));
     shape('M-9-8H1.4L-.2-1.6L-.9 1.4H-3.4L-4.6 6H-10Z',C.hair);
-    shape('M-.9 .8Q-.2 4.3 2.6 4.3Q3.6 3.1 7.4 3.1V5.1L5 5.5L7.4 6V12H-4L-3.4 4.6Q-2.4 3-2.4 .8Z',C.beard);
+    shape('M-.9 .8Q-.2 4.3 2.6 4.3Q3.6 3.1 7.4 3.1V5.1L5 5.5L7.4 6V12H-4L-3.4 4.6Q-2.4 3-2.4 .8Z',C.stub);flecks([[-1.5,3],[-1,5],[.6,6],[1,8],[2.6,9.4],[2.8,6.8],[4.4,8.6],[5.6,7.4],[5.2,9.6],[4.4,3.9],[6,3.7]]);
     g.beginPath();g.ellipse(3.9,-1,1.1,1,0,0,7);g.fillStyle='#fff';g.fill();g.beginPath();g.arc(4.4,-1,.85,0,7);g.fillStyle='#3c5566';g.fill();
     line([[2.3,-3],[5.6,-3.1]],1.25,C.brow);line([[4.6,5.4],[7,5.2]],1.2,'#e39a8c');g.restore();shape(SIDE,0,1.5);
     g.beginPath();g.ellipse(-2.2,.4,1.5,2.3,0,0,7);g.fillStyle=C.skin;g.fill();g.lineWidth=1.1;g.strokeStyle=C.ink;g.stroke();
-    shape('M5.7-5.8Q7.9-8 7.2-11Q5.4-13.8 2-13.2Q-.6-14.4-3-12.8Q-7.2-12-8-6.6Q-8.2-4.4-7.2-2.8Q-6-6.2-3-6.6Q.6-7 2-6.9Q4.4-7 5.7-5.8Z',C.top,1.4);
-    line([[2.2,-8.8],[4.2,-11.4]],.8,C.lock);line([[-1.4,-8.8],[.2,-11.4]],.8,C.lock);line([[-5,-8.2],[-3.6,-10.6]],.8,C.lock)}
+    shape('M5.6-6Q6.6-8 5.8-9.5Q4-11.2 .6-11.1Q-4-11.2-6.4-8.6Q-7.8-6.6-7.5-4Q-6.4-6.4-3.6-6.8Q.6-7.3 2.4-7.1Q4.4-7 5.6-6Z',C.top,1.4);
+    for(const[q,y]of[[-4.4,-8],[-1.2,-8.6],[2,-8.6]])line([[q,y],[q+.8,y-1.1]],.7,C.lock)}
   g.restore()};
 
 // KIT
